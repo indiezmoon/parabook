@@ -1244,6 +1244,8 @@
           q: `'${curr.id}' in parents and trashed = false`,
           fields: 'nextPageToken, files(id, name, mimeType, size, description)',
           pageSize: '100',
+          supportsAllDrives: 'true',
+          includeItemsFromAllDrives: 'true',
         });
         if (apiKey && !accessToken) qs.set('key', apiKey);
         if (pageToken) qs.set('pageToken', pageToken);
@@ -1289,7 +1291,7 @@
     }
 
     const downloadBytes = async (fileId, minBytes = 100) => {
-      const qs = new URLSearchParams({ alt: 'media' });
+      const qs = new URLSearchParams({ alt: 'media', supportsAllDrives: 'true' });
       if (apiKey && !accessToken) qs.set('key', apiKey);
       const resp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?${qs.toString()}`, { headers });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -1459,43 +1461,46 @@
       });
     }
 
-    // 1. Prefer local host bridge (serve_offline.py) when running locally (supports public folder sync without API key)
-    let hostUnavailable = false;
-    try {
-      const hostUrl = global.parabookUrl ? global.parabookUrl('/_offline_host/gdrive/sync') : '/_offline_host/gdrive/sync';
-      const hostResp = await fetch(hostUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          folder_id: folderId,
-          api_key: apiKey,
-          access_token: accessToken,
-          default_price: defaultPrice,
-          default_category: defaultCategory,
-          refresh_existing_info: refreshExistingInfo,
-        }),
-      });
-      if ([404, 405, 501, 503].includes(hostResp.status)) {
-        hostUnavailable = true;
-      } else {
-        const hostData = await hostResp.json();
-        if (hostData && hostData.success) {
-          const merged = mergeGdriveRowsIntoLocalDb(
-            hostData.synced_rows || [],
-            hostData.folder_id || extractGdriveFolderId(folderId),
-            data.api_key ? apiKey : '',
-            hostData.last_sync || ''
-          );
-          return R.json(merged);
-        }
-        if (hostData && hostData.offline) {
+    // 1. Prefer local host bridge (serve_offline.py) when running locally (skip on static hosts like GitHub Pages to avoid noisy 405 errors)
+    const isGitHubPages = typeof self !== 'undefined' && self.location && /\.github\.io$/i.test(self.location.hostname || '');
+    let hostUnavailable = isGitHubPages;
+    if (!hostUnavailable) {
+      try {
+        const hostUrl = global.parabookUrl ? global.parabookUrl('/_offline_host/gdrive/sync') : '/_offline_host/gdrive/sync';
+        const hostResp = await fetch(hostUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            folder_id: folderId,
+            api_key: apiKey,
+            access_token: accessToken,
+            default_price: defaultPrice,
+            default_category: defaultCategory,
+            refresh_existing_info: refreshExistingInfo,
+          }),
+        });
+        if ([404, 405, 501, 503].includes(hostResp.status)) {
           hostUnavailable = true;
         } else {
-          return R.json({ success: false, message: (hostData && hostData.message) || '동기화에 실패했습니다.' }, 400);
+          const hostData = await hostResp.json();
+          if (hostData && hostData.success) {
+            const merged = mergeGdriveRowsIntoLocalDb(
+              hostData.synced_rows || [],
+              hostData.folder_id || extractGdriveFolderId(folderId),
+              data.api_key ? apiKey : '',
+              hostData.last_sync || ''
+            );
+            return R.json(merged);
+          }
+          if (hostData && hostData.offline) {
+            hostUnavailable = true;
+          } else {
+            return R.json({ success: false, message: (hostData && hostData.message) || '동기화에 실패했습니다.' }, 400);
+          }
         }
+      } catch (e) {
+        hostUnavailable = true;
       }
-    } catch (e) {
-      hostUnavailable = true;
     }
 
     // 2. Fallback: direct Google Drive v3 API from Service Worker when API key / OAuth token is configured
@@ -1518,7 +1523,10 @@
     return R.json({
       success: false,
       offline: true,
-      message: '오프라인 상태이거나 동기화 서버에 연결할 수 없습니다. Google Drive API Key를 입력하거나 로컬 서버(run.sh) 실행 중에 동기화해주세요.',
+      needs_api_key: true,
+      message: isGitHubPages
+        ? 'GitHub Pages 환경에서는 Google Drive API Key가 필요합니다. 폴더 설정에서 API Key를 입력한 뒤 다시 동기화해주세요. (입력한 키는 내 브라우저 IndexedDB에만 저장됩니다)'
+        : '오프라인 상태이거나 동기화 서버에 연결할 수 없습니다. Google Drive API Key를 입력하거나 로컬 서버(run.sh) 실행 중에 동기화해주세요.',
     });
   });
 })(self);

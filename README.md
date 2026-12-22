@@ -39,9 +39,23 @@ Optional Python dependency (only needed if using server-side Google Drive sync w
 pip install -r requirements.txt
 ```
 
-### 2. Pure Static Hosting
+### 2. Pure Static Hosting (GitHub Pages)
 
-Because the entire backend runs inside `sw.js` via `sql.js` (WASM) + IndexedDB, the repository root can be deployed directly to any static host (Cloudflare Pages, Netlify, Vercel, Nginx, etc.) at root scope (`/`).
+Live demo: **https://indiezmoon.github.io/parabook/**
+
+Because the entire backend runs inside `sw.js` via `sql.js` (WASM) + IndexedDB, the repository root can be deployed directly to any static host (GitHub Pages, Cloudflare Pages, Netlify, Vercel, etc.).
+
+#### Google Drive Sync on GitHub Pages (API v3)
+
+On static hosting (without `serve_offline.py`), Google Drive sync runs 100% client-side in the browser using **Google Drive API v3**:
+
+1. Set your Google Drive folder sharing to **Anyone with the link → Viewer**.
+2. In **Google Cloud Console**, enable **Google Drive API** and create an **API Key**.
+3. Restrict the API Key:
+   - **Application restrictions**: Websites (HTTP referrers) → `https://indiezmoon.github.io/*`
+   - **API restrictions**: Restrict key → **Google Drive API** only
+4. Open Para Book → **북스토어 → 폴더 설정**, paste your folder link/ID and API key, and click **동기화 시작**.  
+   *(Your key and synced `.epub` files are stored only in your browser's local IndexedDB — never committed to GitHub.)*
 
 ---
 

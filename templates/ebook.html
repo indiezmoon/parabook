@@ -5515,11 +5515,19 @@
       </div>
 
       <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:5px;">Google Drive API Key (권장)</label>
+        <label style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:5px;">Google Drive API Key (GitHub Pages 필수)</label>
         <input type="text" id="gdrive-input-key" placeholder="AIzaSy... (Google Cloud 무료 API 키)" style="width:100%; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:9px 12px; font-size:13px; color:#fff; outline:none; box-sizing:border-box;">
         <span style="font-size:10px; color:#64748b; margin-top:4px; display:block; line-height:1.4;">
-          * 폴더 권한: <em>'링크가 있는 모든 사용자에게 공개'</em> 설정 권장.
+          * 폴더 권한: <em>'링크가 있는 모든 사용자에게 보기 권한'</em> 설정 필요. 입력한 키는 내 브라우저(IndexedDB)에만 저장되며 서버나 GitHub에 전송되지 않습니다.
         </span>
+        <details style="margin-top:6px; font-size:11px; color:#94a3b8; background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:7px 10px;">
+          <summary style="cursor:pointer; color:#60a5fa; font-weight:600;">무료 Google Drive API Key 발급 방법</summary>
+          <ol style="margin:6px 0 2px 16px; line-height:1.55;">
+            <li>Google Cloud Console에서 프로젝트 생성 후 <strong>Google Drive API</strong>를 사용 설정합니다.</li>
+            <li><strong>사용자 인증 정보 → API 키 만들기</strong>로 키를 발급받습니다.</li>
+            <li>보안을 위해 키 제한을 <strong>HTTP 리퍼러</strong>(<code>https://indiezmoon.github.io/*</code>) 및 <strong>Google Drive API</strong> 전용으로 설정합니다.</li>
+          </ol>
+        </details>
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
