@@ -45,9 +45,22 @@ Live demo: **https://indiezmoon.github.io/parabook/**
 
 Because the entire backend runs inside `sw.js` via `sql.js` (WASM) + IndexedDB, the repository root can be deployed directly to any static host (GitHub Pages, Cloudflare Pages, Netlify, Vercel, etc.).
 
-#### Google Drive Sync on GitHub Pages (API v3)
+#### Google Drive Sync on GitHub Pages
 
-On static hosting (without `serve_offline.py`), Google Drive sync runs 100% client-side in the browser using **Google Drive API v3**:
+Two options are supported on GitHub Pages:
+
+**A. GitHub Actions Sync (no API key required for visitors)**
+
+The workflow [`.github/workflows/gdrive-sync.yml`](.github/workflows/gdrive-sync.yml) runs `scripts/export_catalog.py` daily (03:00 UTC) or manually via **Actions → Sync Google Drive Bookstore → Run workflow**, writes a sanitized catalog to `data/gdrive_catalog.json` (never committing secrets or modifying `data/parabook.db`), and commits synced `.epub` files when `commit_epubs` is enabled.
+
+1. In your repository **Settings → Secrets and variables → Actions**:
+   - Add **`GDRIVE_FOLDER_ID`** (Variable or Secret): your Google Drive folder URL or ID.
+   - *(Optional)* Add **`GDRIVE_API_KEY`** (Secret): only needed if your folder cannot be scraped publicly.
+2. Make sure **Settings → Actions → General → Workflow permissions** allows **Read and write permissions**.
+3. Run **Actions → Sync Google Drive Bookstore → Run workflow** once to populate the bookstore immediately.
+   > **Note**: This repository is public—only enable `commit_epubs` for books you are permitted to publish publicly.
+
+**B. Client-Side Google Drive API v3 (per-browser, private)**
 
 1. Set your Google Drive folder sharing to **Anyone with the link → Viewer**.
 2. In **Google Cloud Console**, enable **Google Drive API** and create an **API Key**.

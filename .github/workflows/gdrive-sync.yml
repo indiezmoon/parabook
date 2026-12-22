@@ -1,0 +1,119 @@
+name: Sync Google Drive Bookstore
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder_id:
+        description: "Google Drive folder URL or ID (optional; defaults to GDRIVE_FOLDER_ID variable/secret)"
+        required: false
+        type: string
+        default: ""
+      default_price:
+        description: "Default book price (COIN)"
+        required: false
+        type: string
+        default: "0"
+      default_category:
+        description: "Default domestic category"
+        required: false
+        type: string
+        default: "소설"
+      refresh_existing_info:
+        description: "Refresh existing book_info.txt metadata"
+        required: false
+        type: boolean
+        default: false
+      commit_epubs:
+        description: "Commit downloaded .epub files so GitHub Pages can serve them without an API key"
+        required: false
+        type: boolean
+        default: true
+  schedule:
+    # Runs daily at 03:00 UTC (12:00 KST) when GDRIVE_FOLDER_ID is configured
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gdrive-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Resolve Google Drive folder configuration
+        id: config
+        env:
+          INPUT_FOLDER: ${{ inputs.folder_id }}
+          VAR_FOLDER: ${{ vars.GDRIVE_FOLDER_ID }}
+          SECRET_FOLDER: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          FOLDER="${INPUT_FOLDER:-${VAR_FOLDER:-$SECRET_FOLDER}}"
+          if [ -z "$FOLDER" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Set GDRIVE_FOLDER_ID (Repository Variable or Secret) or provide folder_id input to enable Google Drive sync."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sync Google Drive EPUB catalog
+        if: steps.config.outputs.configured == 'true'
+        env:
+          INPUT_FOLDER: ${{ inputs.folder_id }}
+          VAR_FOLDER: ${{ vars.GDRIVE_FOLDER_ID }}
+          SECRET_FOLDER: ${{ secrets.GDRIVE_FOLDER_ID }}
+          GDRIVE_API_KEY: ${{ secrets.GDRIVE_API_KEY }}
+          INPUT_PRICE: ${{ inputs.default_price }}
+          INPUT_CATEGORY: ${{ inputs.default_category }}
+          REFRESH_INFO: ${{ inputs.refresh_existing_info }}
+          COMMIT_EPUBS: ${{ inputs.commit_epubs }}
+        run: |
+          export GDRIVE_FOLDER_ID="${INPUT_FOLDER:-${VAR_FOLDER:-$SECRET_FOLDER}}"
+          PRICE="${INPUT_PRICE:-0}"
+          CATEGORY="${INPUT_CATEGORY:-소설}"
+          ARGS=(--price "$PRICE" --category "$CATEGORY")
+          if [ "$REFRESH_INFO" = "true" ]; then
+            ARGS+=(--refresh-info)
+          fi
+          if [ "$COMMIT_EPUBS" = "false" ]; then
+            ARGS+=(--no-commit-epubs)
+          fi
+          python3 scripts/export_catalog.py "${ARGS[@]}"
+
+      - name: Rebuild precache manifest
+        if: steps.config.outputs.configured == 'true'
+        run: bash scripts/build.sh
+
+      - name: Commit and push synced catalog
+        if: steps.config.outputs.configured == 'true'
+        env:
+          COMMIT_EPUBS: ${{ inputs.commit_epubs }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/gdrive_catalog.json precache_list.js
+          if [ "$COMMIT_EPUBS" != "false" ] && compgen -G "static/files/ebooks/gdrive_*.epub" > /dev/null; then
+            git add -f static/files/ebooks/gdrive_*.epub
+          fi
+
+          if git diff --cached --quiet; then
+            echo "No catalog changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: sync Google Drive bookstore catalog"
+          git push origin main

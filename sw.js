@@ -1,5 +1,5 @@
 // Para Book — Standalone Offline Browser JS + SQLite (WASM) Service Worker Backend
-const SW_VER = 'v4';
+const SW_VER = 'v5';
 const CACHE_NAME = `parabook-offline-shell-${SW_VER}`;
 const RUNTIME_CACHE = `parabook-offline-runtime-${SW_VER}`;
 
@@ -131,6 +131,20 @@ async function handleStaticAsset(request, fullPathname, appPath) {
   }
 }
 
+async function handleNetworkFirst(request, fullPathname, appPath) {
+  try {
+    const netResp = await fetch(request, { cache: 'no-store' });
+    if (netResp && netResp.ok) {
+      const rt = await caches.open(RUNTIME_CACHE);
+      rt.put(fullPathname, netResp.clone()).catch(() => {});
+      return netResp;
+    }
+  } catch (e) {}
+  const cached = (await caches.match(request)) || (await caches.match(fullPathname));
+  if (cached) return cached;
+  return new Response('Offline asset unavailable: ' + appPath, { status: 404 });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -143,6 +157,12 @@ self.addEventListener('fetch', (event) => {
 
   // Pass local host bridge endpoints straight through to serve_offline.py
   if (appPath.startsWith('/_offline_host/')) return;
+
+  // Always fetch GitHub Actions synced catalog fresh when online (offline fallback to cache)
+  if (appPath === '/data/gdrive_catalog.json') {
+    event.respondWith(handleNetworkFirst(req, fullPathname, appPath));
+    return;
+  }
 
   if (
     appPath.startsWith('/static/') ||

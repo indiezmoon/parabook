@@ -1503,7 +1503,7 @@
       }
     }
 
-    // 2. Fallback: direct Google Drive v3 API from Service Worker when API key / OAuth token is configured
+    // 2. If user supplied a folder/key directly (or saved API key / OAuth token), sync via Google Drive API v3 in browser
     if (hostUnavailable && (apiKey || accessToken)) {
       try {
         const apiRes = await syncGdriveViaApiV3({
@@ -1520,12 +1520,28 @@
       }
     }
 
+    // 3. Static catalog fallback (populated automatically by GitHub Actions workflow)
+    if (hostUnavailable) {
+      try {
+        const catUrl = global.parabookUrl ? global.parabookUrl('/data/gdrive_catalog.json') : '/data/gdrive_catalog.json';
+        const catResp = await fetch(catUrl, { cache: 'no-store' });
+        if (catResp && catResp.ok) {
+          const catData = await catResp.json();
+          const catBooks = (catData && Array.isArray(catData.books)) ? catData.books : [];
+          if (catBooks.length > 0) {
+            const merged = mergeGdriveRowsIntoLocalDb(catBooks, '', '', catData.last_sync || '');
+            return R.json(merged);
+          }
+        }
+      } catch (e) {}
+    }
+
     return R.json({
       success: false,
       offline: true,
       needs_api_key: true,
       message: isGitHubPages
-        ? 'GitHub Pages 환경에서는 Google Drive API Key가 필요합니다. 폴더 설정에서 API Key를 입력한 뒤 다시 동기화해주세요. (입력한 키는 내 브라우저 IndexedDB에만 저장됩니다)'
+        ? '아직 동기화된 도서가 없습니다. GitHub Actions(GDRIVE_FOLDER_ID)를 실행하거나, 여기에 Google Drive API Key를 입력해 직접 동기화해주세요.'
         : '오프라인 상태이거나 동기화 서버에 연결할 수 없습니다. Google Drive API Key를 입력하거나 로컬 서버(run.sh) 실행 중에 동기화해주세요.',
     });
   });
