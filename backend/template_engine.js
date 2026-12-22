@@ -62,6 +62,26 @@
     return n.toLocaleString('en-US');
   });
 
+  env.addFilter('format', function (fmt, ...args) {
+    let idx = 0;
+    return String(fmt).replace(/%(0?)(\d*)(?:\.(\d+))?([dfs])/g, (_, zeroPad, width, prec, type) => {
+      const val = args[idx++];
+      if (type === 'f') {
+        const num = Number(val || 0);
+        const p = prec !== undefined ? parseInt(prec, 10) : 6;
+        let out = num.toFixed(p);
+        if (width) out = out.padStart(parseInt(width, 10), zeroPad ? '0' : ' ');
+        return out;
+      }
+      if (type === 'd') {
+        let out = String(Math.trunc(Number(val || 0)));
+        if (width) out = out.padStart(parseInt(width, 10), zeroPad ? '0' : ' ');
+        return out;
+      }
+      return String(val ?? '');
+    });
+  });
+
   env.addFilter('tojson', (value) => {
     const json = JSON.stringify(value === undefined ? null : value)
       .replace(/</g, '\\u003c')
