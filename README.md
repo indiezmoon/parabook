@@ -15,6 +15,10 @@ After a single initial load, Para Book runs **100% offline inside the browser** 
   - **TXT**: Automatic UTF-8 / EUC-KR encoding detection and pagination.
 - **100% Offline Storage**:
   - Imported ebooks, custom font files, reader preferences, and per-book reading progress (`percent`, `chapter`, `page`) are stored locally in IndexedDB + SQLite WASM.
+- **Local Folder Sync (100% Client-Side & Offline)**:
+  - Tap **📂 폴더** in **내 서재** to scan a local folder (including subfolders) for new `.epub`, `.pdf`, `.cbz`, and `.txt` files plus optional `book_info.txt` metadata.
+  - Remembers the connected directory handle via the File System Access API (`showDirectoryPicker`) in IndexedDB for 1-tap re-syncing, with automatic fallback to `<input webkitdirectory>` on other browsers.
+  - Deduplicates files by `relativePath|size|lastModified` so only newly added or changed books are imported.
 - **5 Reader & App Themes**:
   - Midnight Dark, White Light, Classic Sepia, Forest Green, and True Black (AMOLED).
 - **Custom Typography**:

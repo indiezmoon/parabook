@@ -40,6 +40,7 @@
         ['book_info_json', 'TEXT'],
         ['gdrive_file_id', 'TEXT'],
         ['gdrive_folder_name', 'TEXT'],
+        ['local_source_key', 'TEXT'],
         ['last_read_percent', 'REAL DEFAULT 0.0'],
         ['last_read_chapter', 'INTEGER DEFAULT 0'],
         ['last_read_page', 'INTEGER DEFAULT 0'],
@@ -956,11 +957,45 @@
     });
   });
 
+  router.get('/api/ebook/local-keys', () => {
+    ensureEbookColumns();
+    const rows = DB.queryAll('parabook', 'SELECT local_source_key FROM ebook_books WHERE local_source_key IS NOT NULL AND local_source_key != ""');
+    return R.json({
+      success: true,
+      keys: rows.map((r) => String(r.local_source_key)),
+    });
+  });
+
   router.post('/api/ebook/upload', async (ctx) => {
     ensureEbookColumns();
     const fd = await ctx.formData();
     const file = fd.get('file');
     if (!file || !file.name) return R.json({ success: false, message: '업로드할 파일이 없습니다.' }, 400);
+
+    const localSourceKey = String(fd.get('local_source_key') || '').trim();
+    const relativePath = String(fd.get('relative_path') || '').trim().replace(/\\/g, '/');
+    const bookInfoRawInput = String(fd.get('book_info_raw') || '').trim();
+    const skipIfExists = String(fd.get('skip_if_exists') || '') === '1';
+
+    if (localSourceKey && skipIfExists) {
+      const existing = DB.queryOne(
+        'parabook',
+        'SELECT id, title, author, file_type, page_count FROM ebook_books WHERE local_source_key = ? LIMIT 1',
+        [localSourceKey]
+      );
+      if (existing) {
+        return R.json({
+          success: true,
+          skipped: true,
+          book_id: existing.id,
+          title: existing.title,
+          author: existing.author,
+          file_type: existing.file_type,
+          page_count: existing.page_count,
+          message: `'${existing.title}' 도서는 이미 서재에 있습니다.`,
+        });
+      }
+    }
 
     const origName = file.name.split(/[\\/]/).pop();
     const ext = origName.includes('.') ? origName.split('.').pop().toLowerCase() : '';
@@ -969,7 +1004,17 @@
     }
 
     const bytes = new Uint8Array(await file.arrayBuffer());
-    let title = origName.includes('.') ? origName.slice(0, origName.lastIndexOf('.')).trim() : origName;
+    const relParts = relativePath ? relativePath.split('/').filter(Boolean) : [];
+    const folderHint = relParts.length >= 2 ? relParts[relParts.length - 2] : '';
+
+    let infoRaw = null;
+    let infoParsed = null;
+    if (bookInfoRawInput) {
+      infoRaw = bookInfoRawInput;
+      try { infoParsed = parseBookInfoTxt(infoRaw); } catch (e) {}
+    }
+
+    let title = (infoParsed && infoParsed.title) || (origName.includes('.') ? origName.slice(0, origName.lastIndexOf('.')).trim() : origName);
     if (!title) title = '새 전자책';
     let author = '외부 가져오기';
     const relPath = `/static/files/ebooks/upload_${uuidHex(12)}.${ext}`;
@@ -984,7 +1029,7 @@
     } else if (ext === 'epub') {
       try {
         const parsed = await parseEpubBytes(bytes);
-        if (parsed.title && parsed.title !== '제목 없음') title = parsed.title;
+        if (!infoParsed?.title && parsed.title && parsed.title !== '제목 없음') title = parsed.title;
         if (parsed.author && parsed.author !== '미상') author = parsed.author;
         pageCount = Math.max(1, parsed.chapters.length);
         content = parsed.chapters.slice(0, 3).map((c) => `[${c.title}]\n${c.content.replace(/<[^>]+>/g, '')}`).join('\n\n').slice(0, 2000);
@@ -1014,14 +1059,39 @@
       content = description;
     }
 
+    if (infoParsed) {
+      if (author === '외부 가져오기' && infoParsed.ai_model) author = infoParsed.ai_model;
+      if (infoParsed.short_description) {
+        const sd = infoParsed.short_description;
+        description = sd.length > 220 ? sd.slice(0, 220) + '...' : sd;
+      }
+      category = mapToDomesticCategory(
+        infoParsed.category_full || infoParsed.primary_category || '',
+        title,
+        infoParsed.genre || '',
+        folderHint
+      );
+    } else if (folderHint && ext !== 'cbz') {
+      const inferred = mapToDomesticCategory('', title, '', folderHint);
+      if (inferred) category = inferred;
+    }
+
     const res = DB.exec('parabook', `
       INSERT INTO ebook_books (
         title, author, file_type, file_path, content,
         cover_color, cover_emoji, description, category,
         price, is_downloaded, rating, page_count,
+        local_source_key, book_info_raw, book_info_json,
         last_read_percent, last_read_chapter, last_read_page, last_read_total_pages, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, 5.0, ?, 0.0, 0, 0, 0, datetime('now'))
-    `, [title, author, ext, relPath, content, coverColor, coverEmoji, description, category, pageCount]);
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, 5.0, ?, ?, ?, ?, 0.0, 0, 0, 0, datetime('now'))
+    `, [
+      title, author, ext, relPath, content,
+      coverColor, coverEmoji, description, category,
+      pageCount,
+      localSourceKey || null,
+      infoRaw,
+      infoParsed ? JSON.stringify(infoParsed) : null,
+    ]);
 
     return R.json({
       success: true, book_id: res.lastInsertRowid, title, author, file_type: ext, page_count: pageCount,

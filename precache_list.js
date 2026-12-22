@@ -15,6 +15,7 @@ self.PARABOOK_PRECACHE = [
   "/static/css/ebook_theme.css",
   "/static/css/fonts.css",
   "/static/js/ebook_theme.js",
+  "/static/js/local_folder_sync.js",
   "/static/fonts/JetBrainsMono-Bold.woff2",
   "/static/fonts/JetBrainsMono-Medium.woff2",
   "/static/fonts/Pretendard-Bold.subset.woff2",

@@ -6,6 +6,7 @@
   <title>Para Book</title>
   <link href="{{ base_path }}/static/css/fonts.css" rel="stylesheet">
   <script src="{{ url_for('static', filename='js/ebook_theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/local_folder_sync.js') }}" defer></script>
   <style>
     * {
       box-sizing: border-box;
@@ -2235,6 +2236,8 @@
 
   <!-- Hidden File Input for .txt, .epub, .cbz, and .cbr -->
   <input type="file" id="ebook-file-input" style="display: none;" onchange="handleFileSelected(event)">
+  <!-- Hidden Folder Input fallback for browsers without File System Access API -->
+  <input type="file" id="ebook-folder-input" webkitdirectory directory multiple style="display: none;" onchange="window.ParaBookLocalSync && ParaBookLocalSync.handleFolderInputSelected(event)">
 
   <!-- =========================================================================
        TAB 1: 내 서재 (My Library)
@@ -2247,8 +2250,11 @@
           <button type="button" id="btn-mode-list" onclick="setLibraryMode('list')" title="리스트 보기" style="background: rgba(59,130,246,0.35); border: none; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;">☰</button>
           <button type="button" id="btn-mode-grid" onclick="setLibraryMode('grid')" title="그리드 보기" style="background: transparent; border: none; color: #94a3b8; padding: 3px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;">⊞</button>
         </div>
+        <button type="button" class="btn-open-file" onclick="window.ParaBookLocalSync && ParaBookLocalSync.openModal()" title="로컬 폴더에서 새 전자책(.epub, .pdf, .cbz, .txt) 동기화" style="background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #34d399;">
+          <span>📂</span> 폴더
+        </button>
         <button type="button" class="btn-open-file" onclick="document.getElementById('ebook-file-input').click()" title=".txt, .epub, .pdf, .cbz, .cbr 파일 열기">
-          <span>📁</span> 파일 열기
+          <span>📁</span> 파일
         </button>
       </div>
     </div>
@@ -5553,6 +5559,40 @@
           <span id="sync-spinner" style="display:none;">⏳</span>
           <span id="sync-btn-text">동기화 시작</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       Local Folder Sync Modal (100% Offline Client-Side)
+       ========================================================================= -->
+  <div class="gdrive-modal-backdrop" id="local-folder-modal" onclick="if(event.target===this && window.ParaBookLocalSync) ParaBookLocalSync.closeModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); backdrop-filter:blur(8px); z-index:420; align-items:center; justify-content:center; padding:16px;">
+    <div class="gdrive-modal-card" style="background:var(--eb-card, #1e293b); border:1px solid var(--eb-border-strong, rgba(255,255,255,0.12)); border-radius:18px; width:100%; max-width:420px; padding:22px; box-shadow:0 15px 35px rgba(0,0,0,0.6); color:var(--eb-text, #f8fafc);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:22px;">📂</span>
+          <h3 style="font-size:16px; font-weight:800; letter-spacing:-0.3px;">로컬 폴더 동기화</h3>
+        </div>
+        <button type="button" onclick="window.ParaBookLocalSync && ParaBookLocalSync.closeModal()" style="background:transparent; border:none; color:#94a3b8; font-size:22px; cursor:pointer; line-height:1;">✕</button>
+      </div>
+
+      <p style="font-size:12px; color:var(--eb-text-muted, #94a3b8); margin-bottom:10px; line-height:1.5;">
+        내 기기의 폴더(하위 폴더 포함)를 스캔해 <strong style="color:#34d399;">새로 추가된 .epub · .pdf · .cbz · .txt</strong> 파일만 오프라인 내 서재로 가져옵니다. 같은 폴더의 <code>book_info.txt</code> 메타데이터도 자동 인식됩니다.
+      </p>
+      <p id="local-folder-mode-note" style="font-size:11px; color:#64748b; margin-bottom:12px; line-height:1.45;"></p>
+
+      <div id="local-folder-connected-box" style="display:none; background:rgba(15,23,42,0.55); border:1px solid rgba(52,211,153,0.28); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:800; color:#34d399;">📁 <span id="local-folder-name"></span></div>
+        <div id="local-folder-last-sync" style="font-size:11px; color:#94a3b8; margin-top:2px;"></div>
+      </div>
+
+      <div id="local-folder-status" style="display:none; font-size:12px; padding:10px 12px; border-radius:8px; margin-bottom:14px; background:rgba(15,23,42,0.8); border:1px solid #38bdf8; line-height:1.45; word-break:break-word;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;">
+        <button type="button" id="btn-local-sync-disconnect" onclick="window.ParaBookLocalSync && ParaBookLocalSync.disconnectFolder()" style="display:none; background:transparent; color:#f87171; border:1px solid rgba(248,113,113,0.35); padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">연결 해제</button>
+        <button type="button" id="btn-local-sync-change" onclick="window.ParaBookLocalSync && ParaBookLocalSync.pickAndSync(true)" style="display:none; background:rgba(59,130,246,0.16); color:#60a5fa; border:1px solid rgba(59,130,246,0.35); padding:8px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer;">폴더 변경</button>
+        <button type="button" onclick="window.ParaBookLocalSync && ParaBookLocalSync.closeModal()" style="background:#334155; color:#cbd5e1; border:none; padding:9px 14px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer;">닫기</button>
+        <button type="button" id="btn-local-sync-primary" onclick="window.ParaBookLocalSync && ParaBookLocalSync.pickAndSync(false)" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer;">📂 폴더 선택 및 동기화</button>
       </div>
     </div>
   </div>

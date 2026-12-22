@@ -83,6 +83,7 @@ def main():
             last_read_percent REAL DEFAULT 0.0,
             gdrive_file_id TEXT,
             gdrive_folder_name TEXT,
+            local_source_key TEXT,
             book_info_raw TEXT,
             book_info_json TEXT,
             last_read_chapter INTEGER DEFAULT 0,

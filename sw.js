@@ -1,5 +1,5 @@
 // Para Book — Standalone Offline Browser JS + SQLite (WASM) Service Worker Backend
-const SW_VER = 'v5';
+const SW_VER = 'v6';
 const CACHE_NAME = `parabook-offline-shell-${SW_VER}`;
 const RUNTIME_CACHE = `parabook-offline-runtime-${SW_VER}`;
 
