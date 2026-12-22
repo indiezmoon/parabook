@@ -1,0 +1,526 @@
+/* ==========================================================================
+   Para Book Global Theme System (dark | light | sepia | forest | amoled)
+   ========================================================================== */
+
+:root,
+html[data-ebook-theme="dark"] {
+  --eb-bg: #0f172a;
+  --eb-bg-alt: #0b1220;
+  --eb-header-bg: rgba(15, 23, 42, 0.94);
+  --eb-card: #1e293b;
+  --eb-card-2: #1a2438;
+  --eb-card-hover: #253349;
+  --eb-surface-soft: rgba(255, 255, 255, 0.06);
+  --eb-surface-muted: rgba(15, 23, 42, 0.72);
+  --eb-border: rgba(255, 255, 255, 0.09);
+  --eb-border-strong: rgba(148, 163, 184, 0.25);
+  --eb-text: #f8fafc;
+  --eb-text-strong: #ffffff;
+  --eb-text-sub: #cbd5e1;
+  --eb-text-muted: #94a3b8;
+  --eb-accent: #3b82f6;
+  --eb-accent-2: #2563eb;
+  --eb-accent-text: #60a5fa;
+  --eb-accent-soft: rgba(59, 130, 246, 0.16);
+  --eb-accent-border: rgba(59, 130, 246, 0.38);
+  --eb-hero-grad: linear-gradient(145deg, #1e1b4b, #172554 55%, #1e293b);
+  --eb-hero-border: rgba(129, 140, 248, 0.3);
+  --eb-iv-grad: linear-gradient(145deg, #172033, #1e293b);
+  --eb-iv-hist-grad: linear-gradient(145deg, #1f1a17, #1e2436 60%, #172033);
+  --eb-input-bg: #0f172a;
+  --eb-input-border: #334155;
+  --eb-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --eb-toast-bg: rgba(15, 23, 42, 0.96);
+  --eb-price: #38bdf8;
+  --eb-free: #34d399;
+}
+
+html[data-ebook-theme="light"] {
+  --eb-bg: #f1f5f9;
+  --eb-bg-alt: #f8fafc;
+  --eb-header-bg: rgba(255, 255, 255, 0.94);
+  --eb-card: #ffffff;
+  --eb-card-2: #ffffff;
+  --eb-card-hover: #eff6ff;
+  --eb-surface-soft: rgba(15, 23, 42, 0.06);
+  --eb-surface-muted: #f8fafc;
+  --eb-border: rgba(15, 23, 42, 0.09);
+  --eb-border-strong: rgba(15, 23, 42, 0.16);
+  --eb-text: #0f172a;
+  --eb-text-strong: #020617;
+  --eb-text-sub: #334155;
+  --eb-text-muted: #64748b;
+  --eb-accent: #2563eb;
+  --eb-accent-2: #1d4ed8;
+  --eb-accent-text: #2563eb;
+  --eb-accent-soft: rgba(37, 99, 235, 0.11);
+  --eb-accent-border: rgba(37, 99, 235, 0.32);
+  --eb-hero-grad: linear-gradient(145deg, #eff6ff, #e0e7ff 55%, #ffffff);
+  --eb-hero-border: rgba(99, 102, 241, 0.28);
+  --eb-iv-grad: linear-gradient(145deg, #ffffff, #f8fafc);
+  --eb-iv-hist-grad: linear-gradient(145deg, #fffbeb, #fef3c7 55%, #ffffff);
+  --eb-input-bg: #f8fafc;
+  --eb-input-border: #cbd5e1;
+  --eb-shadow: 0 3px 12px rgba(15, 23, 42, 0.07);
+  --eb-toast-bg: rgba(15, 23, 42, 0.94);
+  --eb-price: #0284c7;
+  --eb-free: #059669;
+}
+
+html[data-ebook-theme="sepia"] {
+  --eb-bg: #f4ece0;
+  --eb-bg-alt: #f8f2e7;
+  --eb-header-bg: rgba(250, 244, 233, 0.95);
+  --eb-card: #fcf8f0;
+  --eb-card-2: #faf4e8;
+  --eb-card-hover: #f3eadb;
+  --eb-surface-soft: rgba(74, 52, 32, 0.08);
+  --eb-surface-muted: #f2e9da;
+  --eb-border: rgba(92, 67, 40, 0.14);
+  --eb-border-strong: rgba(92, 67, 40, 0.24);
+  --eb-text: #2c2117;
+  --eb-text-strong: #1c130b;
+  --eb-text-sub: #4e3c2b;
+  --eb-text-muted: #7c6651;
+  --eb-accent: #b45309;
+  --eb-accent-2: #92400e;
+  --eb-accent-text: #b45309;
+  --eb-accent-soft: rgba(180, 83, 9, 0.13);
+  --eb-accent-border: rgba(180, 83, 9, 0.34);
+  --eb-hero-grad: linear-gradient(145deg, #f8edd9, #f3e2c7 55%, #fcf8f0);
+  --eb-hero-border: rgba(180, 83, 9, 0.28);
+  --eb-iv-grad: linear-gradient(145deg, #fcf8f0, #f5ecde);
+  --eb-iv-hist-grad: linear-gradient(145deg, #faeed7, #f5e1be 60%, #fcf8f0);
+  --eb-input-bg: #f6efe3;
+  --eb-input-border: #d4c3ab;
+  --eb-shadow: 0 3px 12px rgba(68, 46, 23, 0.09);
+  --eb-toast-bg: rgba(44, 33, 23, 0.96);
+  --eb-price: #b45309;
+  --eb-free: #047857;
+}
+
+html[data-ebook-theme="forest"] {
+  --eb-bg: #0b1914;
+  --eb-bg-alt: #08130f;
+  --eb-header-bg: rgba(11, 25, 20, 0.94);
+  --eb-card: #132820;
+  --eb-card-2: #10231b;
+  --eb-card-hover: #1a352b;
+  --eb-surface-soft: rgba(236, 253, 245, 0.07);
+  --eb-surface-muted: rgba(8, 19, 15, 0.72);
+  --eb-border: rgba(167, 243, 208, 0.12);
+  --eb-border-strong: rgba(110, 231, 183, 0.24);
+  --eb-text: #ecfdf5;
+  --eb-text-strong: #ffffff;
+  --eb-text-sub: #bbf7d0;
+  --eb-text-muted: #86a899;
+  --eb-accent: #10b981;
+  --eb-accent-2: #059669;
+  --eb-accent-text: #34d399;
+  --eb-accent-soft: rgba(16, 185, 129, 0.18);
+  --eb-accent-border: rgba(16, 185, 129, 0.38);
+  --eb-hero-grad: linear-gradient(145deg, #064e3b, #0f2f24 55%, #132820);
+  --eb-hero-border: rgba(52, 211, 153, 0.32);
+  --eb-iv-grad: linear-gradient(145deg, #10231b, #152d23);
+  --eb-iv-hist-grad: linear-gradient(145deg, #242117, #162a21 60%, #10231b);
+  --eb-input-bg: #0b1914;
+  --eb-input-border: #234739;
+  --eb-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
+  --eb-toast-bg: rgba(11, 25, 20, 0.96);
+  --eb-price: #34d399;
+  --eb-free: #6ee7b7;
+}
+
+html[data-ebook-theme="amoled"] {
+  --eb-bg: #000000;
+  --eb-bg-alt: #000000;
+  --eb-header-bg: rgba(0, 0, 0, 0.94);
+  --eb-card: #111116;
+  --eb-card-2: #0c0c10;
+  --eb-card-hover: #191922;
+  --eb-surface-soft: rgba(255, 255, 255, 0.08);
+  --eb-surface-muted: #09090d;
+  --eb-border: rgba(255, 255, 255, 0.12);
+  --eb-border-strong: rgba(167, 139, 250, 0.28);
+  --eb-text: #f4f4f5;
+  --eb-text-strong: #ffffff;
+  --eb-text-sub: #d4d4d8;
+  --eb-text-muted: #8e8e99;
+  --eb-accent: #8b5cf6;
+  --eb-accent-2: #7c3aed;
+  --eb-accent-text: #a78bfa;
+  --eb-accent-soft: rgba(139, 92, 246, 0.18);
+  --eb-accent-border: rgba(139, 92, 246, 0.4);
+  --eb-hero-grad: linear-gradient(145deg, #1b1033, #111118 60%, #0b0b10);
+  --eb-hero-border: rgba(167, 139, 250, 0.35);
+  --eb-iv-grad: linear-gradient(145deg, #0d0d12, #15151d);
+  --eb-iv-hist-grad: linear-gradient(145deg, #1a150e, #121218 60%, #0c0c10);
+  --eb-input-bg: #07070a;
+  --eb-input-border: #272732;
+  --eb-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+  --eb-toast-bg: rgba(17, 17, 22, 0.98);
+  --eb-price: #a78bfa;
+  --eb-free: #34d399;
+}
+
+/* ==========================================================================
+   Shared Header Settings Button
+   ========================================================================== */
+.btn-header-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--eb-surface-soft);
+  border: 1px solid var(--eb-border);
+  color: var(--eb-text-sub);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.btn-header-settings:hover,
+.btn-header-settings:active {
+  background: var(--eb-accent-soft);
+  border-color: var(--eb-accent-border);
+  color: var(--eb-accent-text);
+}
+
+/* ==========================================================================
+   Theme Overrides for ebook.html & ebook_detail.html
+   ========================================================================== */
+html[data-ebook-theme] body {
+  background: var(--eb-bg) !important;
+  color: var(--eb-text) !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html[data-ebook-theme] .ebook-header,
+html[data-ebook-theme] .detail-header,
+html[data-ebook-theme] .bottom-cta-bar {
+  background: var(--eb-header-bg) !important;
+  border-color: var(--eb-border) !important;
+}
+
+html[data-ebook-theme] .ebook-logo-icon {
+  background: linear-gradient(135deg, var(--eb-accent), var(--eb-accent-2)) !important;
+}
+
+html[data-ebook-theme] .ebook-title,
+html[data-ebook-theme] .hero-title {
+  color: var(--eb-text-strong) !important;
+}
+
+html[data-ebook-theme] .back-link {
+  background: var(--eb-surface-soft) !important;
+  border: 1px solid var(--eb-border);
+  color: var(--eb-text) !important;
+}
+
+html[data-ebook-theme] .paracoin-pill {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #d97706 !important;
+}
+html[data-ebook-theme="dark"] .paracoin-pill,
+html[data-ebook-theme="forest"] .paracoin-pill,
+html[data-ebook-theme="amoled"] .paracoin-pill {
+  color: #fbbf24 !important;
+}
+
+/* Nav Tabs */
+html[data-ebook-theme] .nav-tabs {
+  background: var(--eb-surface-soft) !important;
+  border: 1px solid var(--eb-border);
+}
+html[data-ebook-theme] .nav-tab-btn {
+  color: var(--eb-text-muted) !important;
+}
+html[data-ebook-theme] .nav-tab-btn.active {
+  background: var(--eb-accent) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px var(--eb-accent-soft) !important;
+}
+
+/* Library & Shop Cards */
+html[data-ebook-theme] .library-heading {
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .view-toggle-group {
+  background: var(--eb-surface-soft) !important;
+  border: 1px solid var(--eb-border);
+}
+html[data-ebook-theme] .btn-open-file {
+  background: var(--eb-accent-soft) !important;
+  border-color: var(--eb-accent-border) !important;
+  color: var(--eb-accent-text) !important;
+}
+html[data-ebook-theme] .library-book-item,
+html[data-ebook-theme] .shop-book-item {
+  background: var(--eb-card) !important;
+  border-color: var(--eb-border) !important;
+  box-shadow: var(--eb-shadow) !important;
+}
+html[data-ebook-theme] .library-book-item:active,
+html[data-ebook-theme] .shop-book-item.has-detail:hover {
+  background: var(--eb-card-hover) !important;
+  border-color: var(--eb-accent-border) !important;
+}
+html[data-ebook-theme] .library-book-title,
+html[data-ebook-theme] .shop-book-title,
+html[data-ebook-theme] .new-book-title,
+html[data-ebook-theme] .bs-title,
+html[data-ebook-theme] .shop-section-title,
+html[data-ebook-theme] .iv-creator-name {
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .library-book-meta,
+html[data-ebook-theme] .library-book-desc,
+html[data-ebook-theme] .shop-book-author,
+html[data-ebook-theme] .shop-book-desc,
+html[data-ebook-theme] .new-book-meta,
+html[data-ebook-theme] .bs-meta,
+html[data-ebook-theme] .shop-section-sub,
+html[data-ebook-theme] .iv-creator-role,
+html[data-ebook-theme] .iv-summary {
+  color: var(--eb-text-muted) !important;
+}
+html[data-ebook-theme] .btn-library-read,
+html[data-ebook-theme] .btn-shop-action:not(.downloaded) {
+  background: linear-gradient(135deg, var(--eb-accent), var(--eb-accent-2)) !important;
+  color: #ffffff !important;
+}
+html[data-ebook-theme] .shop-price-tag {
+  color: var(--eb-price) !important;
+}
+html[data-ebook-theme] .shop-price-tag.free {
+  color: var(--eb-free) !important;
+}
+html[data-ebook-theme] .btn-detail-link {
+  background: var(--eb-surface-soft) !important;
+  border-color: var(--eb-border-strong) !important;
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .btn-detail-link:hover {
+  background: var(--eb-accent-soft) !important;
+  border-color: var(--eb-accent-border) !important;
+  color: var(--eb-accent-text) !important;
+}
+
+/* Bookstore Controls & Sections */
+html[data-ebook-theme] .btn-cat-drawer-toggle {
+  background: var(--eb-accent-soft) !important;
+  border-color: var(--eb-accent-border) !important;
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .btn-gdrive-sync {
+  background: var(--eb-surface-soft) !important;
+  border-color: var(--eb-border) !important;
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .active-cat-banner {
+  background: var(--eb-accent-soft) !important;
+  border-color: var(--eb-accent-border) !important;
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .btn-cat-reset {
+  background: var(--eb-surface-soft) !important;
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .shop-jump-pill,
+html[data-ebook-theme] .iv-filter-btn:not(.active) {
+  background: var(--eb-surface-soft) !important;
+  border-color: var(--eb-border) !important;
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .editor-pick-card {
+  background: var(--eb-hero-grad) !important;
+  border-color: var(--eb-hero-border) !important;
+  box-shadow: var(--eb-shadow) !important;
+}
+html[data-ebook-theme] .editor-pick-title {
+  color: var(--eb-text-strong) !important;
+}
+html[data-ebook-theme] .editor-pick-blurb {
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .editor-pick-badge {
+  background: var(--eb-accent-soft) !important;
+  color: var(--eb-accent-text) !important;
+}
+html[data-ebook-theme] .new-book-card,
+html[data-ebook-theme] .bestseller-row {
+  background: var(--eb-card-2) !important;
+  border-color: var(--eb-border) !important;
+  box-shadow: var(--eb-shadow);
+}
+html[data-ebook-theme] .bestseller-row:hover {
+  background: var(--eb-card-hover) !important;
+}
+html[data-ebook-theme] .rank-num:not(.rank-1):not(.rank-2):not(.rank-3) {
+  background: var(--eb-surface-soft) !important;
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .interview-card {
+  background: var(--eb-iv-grad) !important;
+  border-color: var(--eb-border) !important;
+  box-shadow: var(--eb-shadow);
+}
+html[data-ebook-theme] .interview-card.historical {
+  background: var(--eb-iv-hist-grad) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+html[data-ebook-theme] .iv-headline {
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .iv-footer {
+  color: var(--eb-accent-text) !important;
+}
+
+/* Drawers & Modals */
+html[data-ebook-theme] .cat-side-drawer,
+html[data-ebook-theme] .interview-modal-sheet {
+  background: var(--eb-bg) !important;
+  border-color: var(--eb-border-strong) !important;
+}
+html[data-ebook-theme] .cat-drawer-header,
+html[data-ebook-theme] .iv-modal-header {
+  border-color: var(--eb-border) !important;
+}
+html[data-ebook-theme] .cat-drawer-title {
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .cat-drawer-sub,
+html[data-ebook-theme] .cat-drawer-desc {
+  color: var(--eb-text-muted) !important;
+}
+html[data-ebook-theme] .cat-drawer-close {
+  background: var(--eb-surface-soft) !important;
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .cat-drawer-item {
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .cat-drawer-item:hover {
+  background: var(--eb-surface-soft) !important;
+}
+html[data-ebook-theme] .cat-drawer-item.active {
+  background: var(--eb-accent-soft) !important;
+  border-color: var(--eb-accent-border) !important;
+  color: var(--eb-text-strong) !important;
+}
+html[data-ebook-theme] .cat-drawer-cnt {
+  background: var(--eb-surface-soft) !important;
+  color: var(--eb-accent-text) !important;
+}
+html[data-ebook-theme] .cat-drawer-item.active .cat-drawer-cnt {
+  background: var(--eb-accent) !important;
+  color: #ffffff !important;
+}
+html[data-ebook-theme] .iv-qa-item,
+html[data-ebook-theme] .iv-rec-item {
+  background: var(--eb-card) !important;
+  border-color: var(--eb-border) !important;
+}
+html[data-ebook-theme] .iv-q {
+  color: var(--eb-accent-text) !important;
+}
+html[data-ebook-theme] .iv-a {
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .gdrive-modal-card {
+  background: var(--eb-card) !important;
+  border-color: var(--eb-border-strong) !important;
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .gdrive-modal-card input,
+html[data-ebook-theme] .gdrive-modal-card select {
+  background: var(--eb-input-bg) !important;
+  border-color: var(--eb-input-border) !important;
+  color: var(--eb-text) !important;
+}
+
+/* Detail Page Specifics */
+html[data-ebook-theme] .hero-card,
+html[data-ebook-theme] .section-card {
+  background: var(--eb-card) !important;
+  border-color: var(--eb-border) !important;
+  box-shadow: var(--eb-shadow) !important;
+}
+html[data-ebook-theme] .hero-author,
+html[data-ebook-theme] .synopsis-body p {
+  color: var(--eb-text-sub) !important;
+}
+html[data-ebook-theme] .hero-genre,
+html[data-ebook-theme] .meta-k {
+  color: var(--eb-text-muted) !important;
+}
+html[data-ebook-theme] .section-heading {
+  color: var(--eb-accent-text) !important;
+}
+html[data-ebook-theme] .meta-box {
+  background: var(--eb-surface-muted) !important;
+  border-color: var(--eb-border) !important;
+}
+html[data-ebook-theme] .meta-v {
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .toc-chapter-row {
+  background: var(--eb-surface-soft) !important;
+  border-color: var(--eb-border) !important;
+  color: var(--eb-text) !important;
+}
+html[data-ebook-theme] .raw-toggle-btn {
+  background: var(--eb-surface-soft) !important;
+  border-color: var(--eb-border) !important;
+  color: var(--eb-text-muted) !important;
+}
+html[data-ebook-theme] .raw-box {
+  background: var(--eb-surface-muted) !important;
+  border-color: var(--eb-border) !important;
+  color: var(--eb-text-sub) !important;
+}
+
+/* Extra Reader Screen Themes (Forest & AMOLED) */
+.reader-screen-modal.theme-forest {
+  background: #0d1f18;
+  color: #e6f7ef;
+}
+.reader-screen-modal.theme-forest .reader-top-bar,
+.reader-screen-modal.theme-forest .reader-quick-menu,
+.reader-screen-modal.theme-forest .reader-settings-panel,
+.reader-screen-modal.theme-forest .reader-toc-panel {
+  background: rgba(18, 41, 32, 0.97);
+  border-color: rgba(167, 243, 208, 0.18);
+  color: #e6f7ef;
+}
+.reader-screen-modal.theme-amoled {
+  background: #000000;
+  color: #e4e4e7;
+}
+.reader-screen-modal.theme-amoled .reader-top-bar,
+.reader-screen-modal.theme-amoled .reader-quick-menu,
+.reader-screen-modal.theme-amoled .reader-settings-panel,
+.reader-screen-modal.theme-amoled .reader-toc-panel {
+  background: rgba(12, 12, 16, 0.97);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #e4e4e7;
+}
+.reader-screen-modal.theme-sepia .reader-top-bar {
+  background: rgba(244, 238, 225, 0.97);
+  border-color: #e2d9c8;
+  color: #2e261d;
+}
+.reader-screen-modal.theme-light .reader-top-bar {
+  background: rgba(248, 250, 252, 0.97);
+  border-color: #e2e8f0;
+  color: #1e293b;
+}
+.theme-btn.active,
+.r-seg-btn.active {
+  outline: 2px solid var(--eb-accent);
+  outline-offset: 1px;
+}

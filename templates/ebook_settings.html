@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ko" data-ebook-theme="{{ ebook_settings.app_theme }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>설정 - Para Book</title>
+  <link href="/static/css/fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ebook_theme.css') }}">
+  <script src="{{ url_for('static', filename='js/ebook_theme.js') }}"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--eb-bg);
+      color: var(--eb-text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+      user-select: none;
+    }
+
+    .detail-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--eb-header-bg);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--eb-border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--eb-text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--eb-surface-soft);
+      border: 1px solid var(--eb-border);
+      padding: 6px 11px;
+      border-radius: 10px;
+      transition: all 0.16s;
+    }
+    .back-link:active { transform: scale(0.96); }
+    .header-page-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--eb-text-strong);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .paracoin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 14px;
+    }
+
+    .settings-wrap {
+      padding: 16px;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-card {
+      background: var(--eb-card);
+      border: 1px solid var(--eb-border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--eb-shadow);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--eb-text-strong);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--eb-accent-soft);
+      color: var(--eb-accent-text);
+      border: 1px solid var(--eb-accent-border);
+    }
+    .card-desc {
+      font-size: 11.5px;
+      color: var(--eb-text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* Theme Grid */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .theme-option-card {
+      position: relative;
+      border-radius: 14px;
+      padding: 11px;
+      border: 2px solid var(--eb-border);
+      background: var(--eb-surface-soft);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .theme-option-card:active { transform: scale(0.98); }
+    .theme-option-card.active {
+      border-color: var(--eb-accent);
+      background: var(--eb-accent-soft);
+      box-shadow: 0 4px 14px var(--eb-accent-soft);
+    }
+    .theme-option-card.wide {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .theme-swatch-preview {
+      height: 46px;
+      border-radius: 10px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(128, 128, 128, 0.22);
+      overflow: hidden;
+    }
+    .theme-option-card.wide .theme-swatch-preview {
+      width: 112px;
+      flex-shrink: 0;
+    }
+    .swatch-mini-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .theme-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .theme-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--eb-text-strong);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .theme-sub {
+      font-size: 10.5px;
+      color: var(--eb-text-muted);
+      margin-top: 2px;
+    }
+    .theme-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--eb-border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .theme-option-card.active .theme-check {
+      background: var(--eb-accent);
+      border-color: var(--eb-accent);
+      color: #ffffff;
+    }
+
+    /* Live App & Reader Preview Box */
+    .live-preview-box {
+      margin-top: 12px;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--eb-border-strong);
+      background: var(--eb-surface-muted);
+      transition: all 0.2s ease;
+    }
+    .preview-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--eb-accent-text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .preview-sample-text {
+      color: var(--eb-text);
+      transition: font-size 0.15s ease, line-height 0.15s ease;
+    }
+
+    /* Rows & Controls */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-top: 1px solid var(--eb-border);
+    }
+    .setting-row:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+    .setting-row:last-of-type {
+      padding-bottom: 2px;
+    }
+    .row-info { flex: 1; min-width: 0; }
+    .row-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--eb-text);
+    }
+    .row-sub {
+      font-size: 11px;
+      color: var(--eb-text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Segmented Pills */
+    .seg-group {
+      display: inline-flex;
+      background: var(--eb-surface-soft);
+      border: 1px solid var(--eb-border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--eb-text-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--eb-accent);
+      color: #ffffff;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--eb-surface-soft);
+      border: 1px solid var(--eb-border-strong);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 19px;
+      width: 19px;
+      left: 2px;
+      bottom: 2px;
+      background: var(--eb-text-muted);
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider {
+      background: var(--eb-accent);
+      border-color: var(--eb-accent);
+    }
+    .switch input:checked + .slider:before {
+      transform: translateX(19px);
+      background: #ffffff;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--eb-surface-soft);
+      border: 1px solid var(--eb-border);
+      padding: 3px 6px;
+      border-radius: 10px;
+    }
+    .stepper-btn {
+      width: 28px;
+      height: 26px;
+      border: none;
+      border-radius: 7px;
+      background: var(--eb-card);
+      color: var(--eb-text);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      border: 1px solid var(--eb-border);
+    }
+    .stepper-btn:active { transform: scale(0.94); }
+    .stepper-val {
+      min-width: 38px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--eb-accent-text);
+    }
+
+    /* Reader Theme Mini Pills */
+    .reader-theme-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .r-theme-chip {
+      flex: 1;
+      min-width: 78px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid transparent;
+      text-align: center;
+      transition: transform 0.14s;
+    }
+    .r-theme-chip:active { transform: scale(0.96); }
+    .r-theme-chip.active {
+      border-color: var(--eb-accent);
+      box-shadow: 0 0 0 2px var(--eb-accent-soft);
+    }
+
+    /* Summary Stats & Actions */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-tile {
+      background: var(--eb-surface-muted);
+      border: 1px solid var(--eb-border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--eb-accent-text);
+    }
+    .stat-lbl {
+      font-size: 10.5px;
+      color: var(--eb-text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.16s;
+    }
+    .btn-reset:active { background: rgba(239, 68, 68, 0.2); }
+
+    .ebook-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--eb-toast-bg);
+      border: 1px solid var(--eb-accent-border);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 13px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 300;
+      white-space: nowrap;
+    }
+    .ebook-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Para Book">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="/static/images/icon-192.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+  <script src="/offline-client.js" defer></script>
+</head>
+<body>
+  <header class="detail-header">
+    <button type="button" class="back-link" id="btn-close-app-settings" onclick="closeAppSettings()" title="앱 설정 닫기" style="cursor:pointer;">✕ 닫기</button>
+    <div class="header-page-title"><span>⚙️</span> 앱 설정</div>
+    <div class="paracoin-pill" title="파라코인 잔액">
+      <span>🪙</span>
+      <span>{{ (paracoin_balance)|format_num }}</span>
+    </div>
+  </header>
+
+  <main class="settings-wrap">
+    <!-- 1. App Theme Switcher -->
+    <section class="settings-card">
+      <div class="card-head">
+        <h2 class="card-title"><span>🎨</span> 앱 테마 변경</h2>
+        <span class="card-badge" id="active-theme-badge">현재 테마</span>
+      </div>
+      <p class="card-desc">Para Book 서재, 북스토어, 상세 페이지 전체에 적용되는 컬러 테마를 선택하세요.</p>
+
+      <div class="theme-grid" id="app-theme-grid">
+        <!-- Dark -->
+        <button type="button" class="theme-option-card" data-theme="dark" onclick="selectAppTheme('dark')">
+          <div class="theme-swatch-preview" style="background:#0f172a;">
+            <div class="swatch-mini-card" style="background:#1e293b; color:#f8fafc;">
+              <span class="swatch-dot" style="background:#3b82f6;"></span>
+              <span>Aa 서재</span>
+            </div>
+            <span style="font-size:13px;">🌙</span>
+          </div>
+          <div class="theme-meta">
+            <div>
+              <div class="theme-name">미드나잇 다크</div>
+              <div class="theme-sub">기본 네이비 다크</div>
+            </div>
+            <div class="theme-check">✓</div>
+          </div>
+        </button>
+
+        <!-- Light -->
+        <button type="button" class="theme-option-card" data-theme="light" onclick="selectAppTheme('light')">
+          <div class="theme-swatch-preview" style="background:#f1f5f9;">
+            <div class="swatch-mini-card" style="background:#ffffff; color:#0f172a; box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+              <span class="swatch-dot" style="background:#2563eb;"></span>
+              <span>Aa 서재</span>
+            </div>
+            <span style="font-size:13px;">☀️</span>
+          </div>
+          <div class="theme-meta">
+            <div>
+              <div class="theme-name">화이트 라이트</div>
+              <div class="theme-sub">선명한 주간 화이트</div>
+            </div>
+            <div class="theme-check">✓</div>
+          </div>
+        </button>
+
+        <!-- Sepia -->
+        <button type="button" class="theme-option-card" data-theme="sepia" onclick="selectAppTheme('sepia')">
+          <div class="theme-swatch-preview" style="background:#f4ece0;">
+            <div class="swatch-mini-card" style="background:#fcf8f0; color:#2c2117;">
+              <span class="swatch-dot" style="background:#b45309;"></span>
+              <span>Aa 서재</span>
+            </div>
+            <span style="font-size:13px;">📜</span>
+          </div>
+          <div class="theme-meta">
+            <div>
+              <div class="theme-name">클래식 세피아</div>
+              <div class="theme-sub">따뜻한 종이책 감성</div>
+            </div>
+            <div class="theme-check">✓</div>
+          </div>
+        </button>
+
+        <!-- Forest -->
+        <button type="button" class="theme-option-card" data-theme="forest" onclick="selectAppTheme('forest')">
+          <div class="theme-swatch-preview" style="background:#0b1914;">
+            <div class="swatch-mini-card" style="background:#132820; color:#ecfdf5;">
+              <span class="swatch-dot" style="background:#10b981;"></span>
+              <span>Aa 서재</span>
+            </div>
+            <span style="font-size:13px;">🌲</span>
+          </div>
+          <div class="theme-meta">
+            <div>
+              <div class="theme-name">포레스트 그린</div>
+              <div class="theme-sub">눈이 편안한 딥 그린</div>
+            </div>
+            <div class="theme-check">✓</div>
+          </div>
+        </button>
+
+        <!-- AMOLED Black -->
+        <button type="button" class="theme-option-card wide" data-theme="amoled" onclick="selectAppTheme('amoled')">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <div class="theme-swatch-preview" style="background:#000000; border-color:#272732;">
+              <div class="swatch-mini-card" style="background:#111116; color:#f4f4f5;">
+                <span class="swatch-dot" style="background:#8b5cf6;"></span>
+                <span>OLED</span>
+              </div>
+              <span style="font-size:13px;">🖤</span>
+            </div>
+            <div>
+              <div class="theme-name">트루 블랙 (OLED)</div>
+              <div class="theme-sub">야간 독서용 순수 블랙 &amp; 바이올렛 포인트</div>
+            </div>
+          </div>
+          <div class="theme-check">✓</div>
+        </button>
+      </div>
+
+      <div class="setting-row" style="margin-top:12px;">
+        <div class="row-info">
+          <div class="row-title">독서 뷰어 테마 자동 연동</div>
+          <div class="row-sub">앱 테마를 바꿀 때 책 읽기(뷰어) 배경 테마도 함께 변경합니다.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chk-sync-reader-theme" onchange="toggleSyncReaderTheme(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 2. Reader Viewer Defaults -->
+    <section class="settings-card">
+      <div class="card-head">
+        <h2 class="card-title"><span>📖</span> 독서 뷰어 설정</h2>
+      </div>
+      <p class="card-desc">전자책을 열었을 때 적용되는 기본 배경, 글꼴, 글자 크기 및 줄 간격입니다.</p>
+
+      <div id="manual-reader-theme-block" style="margin-bottom:10px;">
+        <div class="row-title" style="font-size:12.5px;">뷰어 전용 배경 테마</div>
+        <div class="reader-theme-row" id="reader-theme-chips">
+          <button type="button" class="r-theme-chip" data-rtheme="dark" style="background:#111827; color:#f8fafc;" onclick="selectReaderTheme('dark')">다크</button>
+          <button type="button" class="r-theme-chip" data-rtheme="light" style="background:#ffffff; color:#1e293b; border:1px solid #cbd5e1;" onclick="selectReaderTheme('light')">화이트</button>
+          <button type="button" class="r-theme-chip" data-rtheme="sepia" style="background:#fbf7ee; color:#2e261d; border:1px solid #d6cbb8;" onclick="selectReaderTheme('sepia')">세피아</button>
+          <button type="button" class="r-theme-chip" data-rtheme="forest" style="background:#0d1f18; color:#e6f7ef;" onclick="selectReaderTheme('forest')">포레스트</button>
+          <button type="button" class="r-theme-chip" data-rtheme="amoled" style="background:#000000; color:#e4e4e7; border:1px solid #27272a;" onclick="selectReaderTheme('amoled')">OLED</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="row-info">
+          <div class="row-title">기본 글자 크기</div>
+          <div class="row-sub">12px ~ 26px 범위에서 조절</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="stepper-btn" onclick="changeFontSize(-2)">A-</button>
+          <span class="stepper-val" id="val-font-size">16px</span>
+          <button type="button" class="stepper-btn" onclick="changeFontSize(2)">A+</button>
+        </div>
+      </div>
+
+      <div class="setting-row" style="flex-wrap:wrap;">
+        <div class="row-info" style="min-width:160px;">
+          <div class="row-title">본문 글꼴</div>
+          <div class="row-sub">기본 명조·고딕 및 추가된 사용자 글꼴 선택</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+          <div class="seg-group" id="seg-font-family" style="flex-wrap:wrap;">
+            <button type="button" class="seg-btn" data-val="serif" onclick="setFontFamily('serif')">명조체</button>
+            <button type="button" class="seg-btn" data-val="sans" onclick="setFontFamily('sans')">고딕체</button>
+          </div>
+          <input type="file" id="settings-font-file-input" style="display:none;" onchange="uploadFontFromSettings(event)">
+          <button type="button" class="seg-btn" style="border:1px dashed var(--eb-accent-border); color:var(--eb-accent-text); background:var(--eb-accent-soft);" onclick="document.getElementById('settings-font-file-input').click()">+ 글꼴 추가</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="row-info">
+          <div class="row-title">줄 간격</div>
+          <div class="row-sub">문단 가독성을 위한 행간 비율</div>
+        </div>
+        <div class="seg-group" id="seg-line-height">
+          <button type="button" class="seg-btn" data-val="compact" onclick="setLineHeight('compact')">좁게</button>
+          <button type="button" class="seg-btn" data-val="normal" onclick="setLineHeight('normal')">보통</button>
+          <button type="button" class="seg-btn" data-val="relaxed" onclick="setLineHeight('relaxed')">넓게</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="row-info">
+          <div class="row-title">기본 전체화면 모드</div>
+          <div class="row-sub">책을 열 때 상·하단 바를 숨기고 전체화면으로 몰입 독서 시작 (중앙 터치 시 설정 표시)</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chk-reader-fullscreen" onchange="toggleReaderFullscreenPref(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="row-info">
+          <div class="row-title">터치 조작 안내</div>
+          <div class="row-sub">◀ 왼쪽 터치: 이전 페이지 · ● 중앙 터치: 4버튼 메뉴 (TTS·목차·보기 설정·앱 설정) · 오른쪽 터치 ▶: 다음 페이지</div>
+        </div>
+      </div>
+
+      <!-- Live Typography & Theme Preview -->
+      <div class="live-preview-box" id="reader-preview-box">
+        <div class="preview-label">
+          <span>미리보기 · Para Book Reader</span>
+          <span id="preview-meta-label">16px · 명조체</span>
+        </div>
+        <p class="preview-sample-text" id="preview-sample-text">
+          “밤하늘의 정지우물 너머로 조용히 책장을 넘기면, 활자 사이로 잊고 있던 시간의 파동이 선명하게 깨어납니다.”
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Library & Bookstore Preferences -->
+    <section class="settings-card">
+      <div class="card-head">
+        <h2 class="card-title"><span>📚</span> 서재 및 북스토어</h2>
+      </div>
+      <p class="card-desc">내 서재 기본 레이아웃과 Google Drive 클라우드 동기화 동작을 관리합니다.</p>
+
+      <div class="stats-strip">
+        <div class="stat-tile">
+          <div class="stat-num">{{ library_count }}권</div>
+          <div class="stat-lbl">내 서재 보관</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num">{{ shop_count }}권</div>
+          <div class="stat-lbl">북스토어 전체</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-num">{{ (paracoin_balance)|format_num }}</div>
+          <div class="stat-lbl">보유 파라코인</div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="row-info">
+          <div class="row-title">내 서재 기본 보기</div>
+          <div class="row-sub">도서 목록을 리스트형 또는 표지 그리드형으로 표시</div>
+        </div>
+        <div class="seg-group" id="seg-library-view">
+          <button type="button" class="seg-btn" data-val="list" onclick="setLibraryViewPref('list')">☰ 리스트</button>
+          <button type="button" class="seg-btn" data-val="grid" onclick="setLibraryViewPref('grid')">⊞ 그리드</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="row-info">
+          <div class="row-title">북스토어 자동 동기화</div>
+          <div class="row-sub">북스토어 탭을 열 때 Google Drive 신규 도서를 자동 확인</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chk-auto-sync" onchange="toggleAutoSync(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="row-info">
+          <div class="row-title">클라우드 동기화 상태</div>
+          <div class="row-sub">
+            {% if gdrive_last_sync %}
+              최근 동기화: {{ gdrive_last_sync }}
+            {% elif gdrive_folder_id %}
+              폴더 연결됨 ({{ gdrive_folder_id.slice(0, 14) }}...)
+            {% else %}
+              북스토어 탭의 '폴더 설정'에서 연결할 수 있습니다.
+            {% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('ebook_page') }}#shop" class="back-link" style="font-size:11.5px; padding:5px 10px;" onclick="openBookstoreFromSettings(event)">북스토어 ›</a>
+      </div>
+    </section>
+
+    <!-- Reset Button -->
+    <button type="button" class="btn-reset" onclick="resetAllSettings()">
+      ↺ 모든 설정 기본값으로 초기화
+    </button>
+  </main>
+
+  <div class="ebook-toast" id="ebook-toast">설정이 저장되었습니다.</div>
+
+  <script>
+    let state = {{ ebook_settings | tojson }};
+    let toastTimer = null;
+    const IS_SETTINGS_OVERLAY = new URLSearchParams(window.location.search).get('overlay') === '1';
+
+    function notifyParentSettingsUpdated() {
+      if (IS_SETTINGS_OVERLAY && window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: 'PARABOOK_SETTINGS_UPDATED', settings: state }, '*');
+        } catch (e) {}
+      }
+    }
+
+    const READER_PREVIEW_PALETTES = {
+      dark:   { bg: '#111827', fg: '#e5e7eb', border: 'rgba(255,255,255,0.12)' },
+      light:  { bg: '#ffffff', fg: '#1e293b', border: '#cbd5e1' },
+      sepia:  { bg: '#fbf7ee', fg: '#2e261d', border: '#d6cbb8' },
+      forest: { bg: '#0d1f18', fg: '#e6f7ef', border: 'rgba(167,243,208,0.22)' },
+      amoled: { bg: '#000000', fg: '#e4e4e7', border: '#27272a' }
+    };
+
+    const LINE_HEIGHT_MAP = {
+      compact: 1.6,
+      normal: 1.85,
+      relaxed: 2.15
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('ebook-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function renderSettingsUI() {
+      ParaBookTheme.applyAppTheme(state.app_theme);
+      ParaBookTheme.syncSettingsToLocal(state);
+
+      const label = ParaBookTheme.THEME_LABELS[state.app_theme] || state.app_theme;
+      document.getElementById('active-theme-badge').textContent = label;
+
+      document.querySelectorAll('#app-theme-grid .theme-option-card').forEach(card => {
+        card.classList.toggle('active', card.dataset.theme === state.app_theme);
+      });
+
+      document.getElementById('chk-sync-reader-theme').checked = !!state.sync_reader_theme;
+      const fsChk = document.getElementById('chk-reader-fullscreen');
+      if (fsChk) fsChk.checked = state.reader_fullscreen !== false;
+      document.getElementById('chk-auto-sync').checked = !!state.auto_sync;
+
+      const effectiveReaderTheme = state.sync_reader_theme ? state.app_theme : state.reader_theme;
+      document.querySelectorAll('#reader-theme-chips .r-theme-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.rtheme === effectiveReaderTheme);
+      });
+      document.getElementById('manual-reader-theme-block').style.opacity = state.sync_reader_theme ? '0.62' : '1';
+
+      document.getElementById('val-font-size').textContent = `${state.reader_font_size}px`;
+
+      const customFonts = Array.isArray(state.custom_fonts) ? state.custom_fonts : [];
+      ParaBookTheme.registerCustomFonts(customFonts);
+      const segFontGroup = document.getElementById('seg-font-family');
+      if (segFontGroup) {
+        segFontGroup.innerHTML = '';
+        const allFontOpts = [
+          { id: 'serif', label: '명조체' },
+          { id: 'sans', label: '고딕체' },
+          ...customFonts.map(f => ({ id: f.id, label: f.name }))
+        ];
+        allFontOpts.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'seg-btn' + (state.reader_font_family === opt.id ? ' active' : '');
+          b.dataset.val = opt.id;
+          b.style.fontFamily = ParaBookTheme.resolveFontCss(opt.id, customFonts);
+          b.textContent = opt.label;
+          b.onclick = () => setFontFamily(opt.id);
+          segFontGroup.appendChild(b);
+        });
+      }
+      document.querySelectorAll('#seg-line-height .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === state.reader_line_height);
+      });
+      document.querySelectorAll('#seg-library-view .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === state.library_view);
+      });
+
+      // Update live preview box
+      const pal = READER_PREVIEW_PALETTES[effectiveReaderTheme] || READER_PREVIEW_PALETTES.dark;
+      const box = document.getElementById('reader-preview-box');
+      const sample = document.getElementById('preview-sample-text');
+      box.style.background = pal.bg;
+      box.style.borderColor = pal.border;
+      sample.style.color = pal.fg;
+      sample.style.fontSize = `${state.reader_font_size}px`;
+      sample.style.lineHeight = String(LINE_HEIGHT_MAP[state.reader_line_height] || 1.85);
+      sample.style.fontFamily = ParaBookTheme.resolveFontCss(state.reader_font_family, customFonts);
+
+      const fontName = ParaBookTheme.getFontLabel(state.reader_font_family, customFonts);
+      const lhName = state.reader_line_height === 'compact' ? '좁게' : (state.reader_line_height === 'relaxed' ? '넓게' : '보통');
+      document.getElementById('preview-meta-label').textContent = `${state.reader_font_size}px · ${fontName} · 행간 ${lhName}`;
+    }
+
+    async function persist(patch, toastMessage) {
+      Object.assign(state, patch);
+      if (state.sync_reader_theme && patch.app_theme) {
+        state.reader_theme = patch.app_theme;
+      }
+      renderSettingsUI();
+      notifyParentSettingsUpdated();
+      const saved = await ParaBookTheme.saveServerSettings(patch);
+      if (saved) state = saved;
+      renderSettingsUI();
+      notifyParentSettingsUpdated();
+      if (toastMessage) showToast(toastMessage);
+    }
+
+    function selectAppTheme(theme) {
+      const name = ParaBookTheme.THEME_LABELS[theme] || theme;
+      persist({ app_theme: theme }, `🎨 '${name}' 테마가 적용되었습니다.`);
+    }
+
+    function toggleSyncReaderTheme(checked) {
+      const patch = { sync_reader_theme: checked };
+      if (checked) patch.reader_theme = state.app_theme;
+      persist(patch, checked ? '🔗 뷰어 테마가 앱 테마와 연동됩니다.' : '뷰어 테마를 개별 설정합니다.');
+    }
+
+    function selectReaderTheme(rtheme) {
+      persist({ sync_reader_theme: false, reader_theme: rtheme }, '📖 독서 뷰어 배경 테마가 변경되었습니다.');
+    }
+
+    function changeFontSize(delta) {
+      const next = Math.max(12, Math.min(26, (Number(state.reader_font_size) || 16) + delta));
+      if (next === state.reader_font_size) return;
+      persist({ reader_font_size: next }, `글자 크기: ${next}px`);
+    }
+
+    function setFontFamily(fam) {
+      const customFonts = Array.isArray(state.custom_fonts) ? state.custom_fonts : [];
+      const lbl = ParaBookTheme.getFontLabel(fam, customFonts);
+      persist({ reader_font_family: fam }, `본문 글꼴: ${lbl}`);
+    }
+
+    async function uploadFontFromSettings(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (!['ttf', 'otf', 'woff', 'woff2', 'ttc'].includes(ext)) {
+        showToast('지원하지 않는 형식입니다. (.ttf, .otf, .woff, .woff2만 가능)');
+        e.target.value = '';
+        return;
+      }
+      const fd = new FormData();
+      fd.append('file', file);
+      showToast('⏳ 글꼴 업로드 중...');
+      try {
+        const res = await fetch('/api/ebook/fonts/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success && data.settings) {
+          state = data.settings;
+          renderSettingsUI();
+          notifyParentSettingsUpdated();
+          showToast(`✓ ${data.message}`);
+        } else {
+          showToast(data.message || '글꼴 업로드에 실패했습니다.');
+        }
+      } catch (err) {
+        showToast('글꼴 업로드 중 오류가 발생했습니다.');
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    function setLineHeight(lh) {
+      persist({ reader_line_height: lh }, '줄 간격 설정이 저장되었습니다.');
+    }
+
+    function toggleReaderFullscreenPref(checked) {
+      persist({ reader_fullscreen: checked }, checked ? '⛶ 기본 전체화면 모드가 켜졌습니다.' : '기본 전체화면 모드가 꺼졌습니다.');
+    }
+
+    function setLibraryViewPref(mode) {
+      persist({ library_view: mode }, mode === 'grid' ? '내 서재: 그리드 보기' : '내 서재: 리스트 보기');
+    }
+
+    function toggleAutoSync(checked) {
+      persist({ auto_sync: checked }, checked ? '북스토어 자동 동기화 켜짐' : '북스토어 자동 동기화 꺼짐');
+    }
+
+    async function resetAllSettings() {
+      const saved = await ParaBookTheme.saveServerSettings({ reset: true });
+      if (saved) {
+        state = saved;
+        renderSettingsUI();
+        notifyParentSettingsUpdated();
+        showToast('↺ 모든 설정이 기본값으로 초기화되었습니다.');
+      }
+    }
+
+    function openBookstoreFromSettings(e) {
+      if (IS_SETTINGS_OVERLAY && window.parent && window.parent !== window) {
+        if (e) e.preventDefault();
+        try {
+          window.parent.postMessage({ type: 'PARABOOK_GOTO_SHOP', settings: state }, '*');
+        } catch (err) {}
+      }
+    }
+
+    function closeAppSettings() {
+      if (IS_SETTINGS_OVERLAY && window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: 'PARABOOK_CLOSE_SETTINGS_OVERLAY', settings: state }, '*');
+          return;
+        } catch (e) {}
+      }
+      if (window.history.length > 1 && document.referrer && document.referrer.indexOf(window.location.origin) === 0) {
+        window.history.back();
+        return;
+      }
+      try { window.close(); } catch (e) {}
+    }
+
+    window.addEventListener('message', async (ev) => {
+      const msg = ev && ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'PARABOOK_REFRESH_SETTINGS_OVERLAY') {
+        try {
+          const res = await fetch('/api/ebook/settings');
+          const data = await res.json();
+          if (data && data.success && data.settings) {
+            state = data.settings;
+            renderSettingsUI();
+          }
+        } catch (e) {}
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAppSettings();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', renderSettingsUI);
+  </script>
+</body>
+</html>

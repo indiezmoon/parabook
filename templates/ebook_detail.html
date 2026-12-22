@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko" data-ebook-theme="{{ ebook_settings.app_theme }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>{{ info.title or book.title }} - Para Book</title>
+  <link href="/static/css/fonts.css" rel="stylesheet">
+  <script src="{{ url_for('static', filename='js/ebook_theme.js') }}"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b1220;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      line-height: 1.55;
+    }
+
+    .detail-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 18, 32, 0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .paracoin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 14px;
+    }
+
+    .detail-wrap {
+      padding: 16px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .hero-cover {
+      width: 84px;
+      height: 116px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .hero-cover .emoji { font-size: 36px; }
+    .hero-cover .fmt {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #a78bfa;
+    }
+    .hero-info { flex: 1; min-width: 0; }
+    .cat-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .cat-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .cat-badge.lang {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+    .hero-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.35;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+    .hero-author {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .hero-genre {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* Meta Grid */
+    .section-card {
+      background: #151f32;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .section-heading {
+      font-size: 13px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .meta-box {
+      background: rgba(11, 18, 32, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .meta-k {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .meta-v {
+      font-size: 12px;
+      color: #f1f5f9;
+      font-weight: 700;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Synopsis */
+    .synopsis-body p {
+      font-family: 'Nanum Myeongjo', 'Pretendard', serif;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .synopsis-body p:last-child { margin-bottom: 0; }
+
+    /* Table of Contents */
+    .toc-part {
+      margin-bottom: 12px;
+    }
+    .toc-part:last-child { margin-bottom: 0; }
+    .toc-part-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fbbf24;
+      padding: 6px 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid #f59e0b;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .toc-chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-chapter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .toc-chapter-text-wrap {
+      min-width: 0;
+    }
+    .toc-chapter-link {
+      display: inline;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .toc-chapter-link:hover,
+    .toc-chapter-link:active {
+      color: var(--eb-accent-text, #60a5fa);
+      text-decoration: underline;
+    }
+    .toc-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: #60a5fa;
+      min-width: 22px;
+    }
+
+    /* Raw toggle */
+    .raw-toggle-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .raw-box {
+      display: none;
+      margin-top: 10px;
+      background: #080d18;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: monospace;
+    }
+    .raw-box.open { display: block; }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-cta-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 18, 32, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+    }
+    .cta-price {
+      font-size: 13px;
+      font-weight: 900;
+      color: #34d399;
+    }
+    .cta-price.paid { color: #fbbf24; }
+    .cta-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+      text-align: center;
+      text-decoration: none;
+    }
+    .cta-btn.buy {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .detail-toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(15px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .detail-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ebook_theme.css') }}">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Para Book">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="/static/images/icon-192.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+  <script src="/offline-client.js" defer></script>
+</head>
+<body>
+  <header class="detail-header">
+    <a class="back-link" href="{{ url_for('ebook_page') }}#shop">‹ Para Book</a>
+    <div style="font-size:12px;font-weight:800;color:var(--eb-text-muted);">📄 도서 상세정보</div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="paracoin-pill">
+        <span>🪙</span>
+        <span id="detail-balance">{{ (paracoin_balance)|format_num }}</span>
+      </div>
+      <button type="button" class="btn-header-settings" onclick="openDetailSettingsOverlay()" title="Para Book 설정">⚙️</button>
+    </div>
+  </header>
+
+  <main class="detail-wrap">
+    <!-- Hero -->
+    <section class="hero-card">
+      <div class="hero-cover" style="background: {{ book.cover_color }};">
+        <span class="emoji">{{ book.cover_emoji }}</span>
+        <span class="fmt">{{ (book.file_type or 'EPUB').toUpperCase() }}</span>
+      </div>
+      <div class="hero-info">
+        <div class="cat-badges">
+          <span class="cat-badge">{{ book.category }}</span>
+          {% if info.language %}
+          <span class="cat-badge lang">{{ info.language }}</span>
+          {% endif %}
+        </div>
+        <h1 class="hero-title">{{ info.title or book.title }}</h1>
+        <div class="hero-author">{{ book.author }}</div>
+        {% if info.genre %}
+        <div class="hero-genre">{{ info.genre }}</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Book Info Metadata -->
+    <section class="section-card">
+      <div class="section-heading">
+        <span>ℹ️ 도서 메타데이터 (book_info.txt)</span>
+        {% if book.gdrive_folder_name %}
+        <span style="font-size:10px;color:#64748b;font-weight:600;">📁 {{ book.gdrive_folder_name }}</span>
+        {% endif %}
+      </div>
+      <div class="meta-grid">
+        {% if info.category_full %}
+        <div class="meta-box">
+          <div class="meta-k">Category</div>
+          <div class="meta-v">{{ info.category_full }}</div>
+        </div>
+        {% endif %}
+        {% if info.genre %}
+        <div class="meta-box">
+          <div class="meta-k">Genre</div>
+          <div class="meta-v">{{ info.genre }}</div>
+        </div>
+        {% endif %}
+        {% if info.language %}
+        <div class="meta-box">
+          <div class="meta-k">Language</div>
+          <div class="meta-v">{{ info.language }}</div>
+        </div>
+        {% endif %}
+        {% if info.created %}
+        <div class="meta-box">
+          <div class="meta-k">Created</div>
+          <div class="meta-v">{{ info.created }}</div>
+        </div>
+        {% endif %}
+        {% if info.ai_model %}
+        <div class="meta-box">
+          <div class="meta-k">AI Model</div>
+          <div class="meta-v">{{ info.ai_model }}</div>
+        </div>
+        {% endif %}
+        {% if info.translated_from %}
+        <div class="meta-box">
+          <div class="meta-k">Translated From</div>
+          <div class="meta-v">{{ info.translated_from }}</div>
+        </div>
+        {% endif %}
+        {% if book.page_count %}
+        <div class="meta-box">
+          <div class="meta-k">Chapters / Pages</div>
+          <div class="meta-v">{{ book.page_count }} 챕터</div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Short Description -->
+    {% if info.description_paragraphs %}
+    <section class="section-card">
+      <div class="section-heading">
+        <span>📝 작품 소개 (Short Description)</span>
+      </div>
+      <div class="synopsis-body">
+        {% for para in info.description_paragraphs %}
+        <p>{{ para }}</p>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Table of Contents -->
+    {% if info.toc_parts %}
+    <section class="section-card">
+      <div class="section-heading">
+        <span>📑 목차 (Table of Contents)</span>
+        <span style="font-size:10.5px;color:#60a5fa;font-weight:600;">제목을 클릭하여 해당 페이지로 이동</span>
+      </div>
+      {% for part in info.toc_parts %}
+      <div class="toc-part">
+        {% if part.part %}
+        <div class="toc-part-title">{{ part.part }}</div>
+        {% endif %}
+        <div class="toc-chapter-list">
+          {% for ch in part.chapters %}
+            {% if book.is_downloaded %}
+            <div class="toc-chapter-row">
+              <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="toc-num">{{ '%02d'|format(ch.num) }}</span>
+                <span class="toc-chapter-text-wrap"><a class="toc-chapter-link" href="{{ url_for('ebook_page') }}?read={{ book.id }}&chapter={{ ch.num }}&title={{ ch.title | urlencode }}">{{ ch.title }}</a></span>
+              </span>
+              <span style="font-size:11px;color:#60a5fa;pointer-events:none;flex-shrink:0;">›</span>
+            </div>
+            {% else %}
+            <div class="toc-chapter-row">
+              <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="toc-num">{{ '%02d'|format(ch.num) }}</span>
+                <span class="toc-chapter-text-wrap"><a class="toc-chapter-link" href="javascript:void(0)" data-ch-num="{{ ch.num }}" data-ch-title="{{ ch.title }}" onclick="buyAndRead({{ book.id }}, this.dataset.chNum, this.dataset.chTitle)">{{ ch.title }}</a></span>
+              </span>
+              <span style="font-size:11px;color:#60a5fa;pointer-events:none;flex-shrink:0;">›</span>
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if info.extra_sections %}
+      {% for sec in info.extra_sections %}
+      <section class="section-card">
+        <div class="section-heading"><span>📌 {{ sec.heading }}</span></div>
+        <div style="font-size:12.5px;color:#cbd5e1;white-space:pre-line;">{{ sec.body }}</div>
+      </section>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Raw book_info.txt Viewer -->
+    {% if book.book_info_raw %}
+    <section class="section-card">
+      <button type="button" class="raw-toggle-btn" onclick="document.getElementById('raw-box').classList.toggle('open')">
+        📄 원본 book_info.txt 전문 보기 / 접기
+      </button>
+      <pre class="raw-box" id="raw-box">{{ book.book_info_raw }}</pre>
+    </section>
+    {% endif %}
+  </main>
+
+  <!-- Sticky Bottom Action Bar -->
+  <div class="bottom-cta-bar">
+    <div class="cta-price {% if book.price > 0 %}paid{% endif %}">
+      {% if book.is_downloaded %}
+        ✓ 보유 중
+      {% elif book.price == 0 %}
+        무료
+      {% else %}
+        🪙 {{ book.price }} COIN
+      {% endif %}
+    </div>
+    {% if book.is_downloaded %}
+    <div style="display:flex; align-items:center; gap:8px; flex:1;">
+      <button type="button" id="detail-remove-btn" onclick="removeFromBookshelf({{ book.id }})" title="내 서재에서 제거" style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.38); color:#f87171; border-radius:12px; padding:12px 13px; font-size:13px; font-weight:800; cursor:pointer; flex-shrink:0;">🗑️ 제거</button>
+      <a class="cta-btn" href="{{ url_for('ebook_page') }}?read={{ book.id }}">📖 바로 읽기</a>
+    </div>
+    {% else %}
+    <button type="button" class="cta-btn buy" id="detail-buy-btn" onclick="buyAndRead({{ book.id }})">
+      {% if book.price == 0 %}📥 무료로 서재에 담고 읽기{% else %}🪙 {{ book.price }} COIN 구매하고 읽기{% endif %}
+    </button>
+    {% endif %}
+  </div>
+
+  <div class="detail-toast" id="detail-toast"></div>
+
+  <script>
+    function showDetailToast(msg) {
+      const t = document.getElementById('detail-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    async function removeFromBookshelf(bookId) {
+      const btn = document.getElementById('detail-remove-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`/api/ebook/library/remove/${bookId}`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showDetailToast('🗑️ 내 서재에서 제거했습니다.');
+          setTimeout(() => {
+            window.location.href = "{{ url_for('ebook_page') }}";
+          }, 550);
+        } else {
+          showDetailToast(data.message || '제거에 실패했습니다.');
+          if (btn) btn.disabled = false;
+        }
+      } catch (e) {
+        showDetailToast('네트워크 오류가 발생했습니다.');
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function buyAndRead(bookId, chapterNum = null, chapterTitle = null) {
+      const btn = document.getElementById('detail-buy-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`/api/ebook/buy/${bookId}`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          if (data.new_balance !== undefined) {
+            document.getElementById('detail-balance').textContent = Number(data.new_balance).toLocaleString();
+          }
+          showDetailToast('✓ 내 서재에 담았습니다! 해당 페이지로 이동합니다...');
+          const qs = new URLSearchParams({ read: String(bookId) });
+          if (chapterNum) qs.set('chapter', String(chapterNum));
+          if (chapterTitle) qs.set('title', String(chapterTitle));
+          setTimeout(() => {
+            window.location.href = `/ebook?${qs.toString()}`;
+          }, 600);
+        } else {
+          showDetailToast(data.message || '처리에 실패했습니다.');
+          if (btn) btn.disabled = false;
+        }
+      } catch (e) {
+        showDetailToast('네트워크 오류가 발생했습니다.');
+        if (btn) btn.disabled = false;
+      }
+    }
+    function openDetailSettingsOverlay() {
+      const ov = document.getElementById('detail-settings-overlay');
+      const fr = document.getElementById('detail-settings-frame');
+      if (!ov || !fr) return;
+      if (!fr.getAttribute('src')) {
+        fr.setAttribute('src', "{{ url_for('ebook_settings_page') }}?overlay=1");
+      } else if (fr.contentWindow) {
+        try { fr.contentWindow.postMessage({ type: 'PARABOOK_REFRESH_SETTINGS_OVERLAY' }, '*'); } catch (e) {}
+      }
+      ov.style.display = 'block';
+    }
+
+    window.addEventListener('message', (ev) => {
+      const msg = ev && ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'PARABOOK_SETTINGS_UPDATED' && msg.settings && window.ParaBookTheme) {
+        ParaBookTheme.syncSettingsToLocal(msg.settings);
+        ParaBookTheme.applyAppTheme(msg.settings.app_theme);
+      } else if (msg.type === 'PARABOOK_CLOSE_SETTINGS_OVERLAY') {
+        if (msg.settings && window.ParaBookTheme) {
+          ParaBookTheme.syncSettingsToLocal(msg.settings);
+          ParaBookTheme.applyAppTheme(msg.settings.app_theme);
+        }
+        const ov = document.getElementById('detail-settings-overlay');
+        if (ov) ov.style.display = 'none';
+      } else if (msg.type === 'PARABOOK_GOTO_SHOP') {
+        window.location.href = "{{ url_for('ebook_page') }}#shop";
+      }
+    });
+
+    window.addEventListener('pageshow', (ev) => {
+      if (ev.persisted && window.ParaBookTheme) {
+        ParaBookTheme.applyAppTheme(ParaBookTheme.readLocal('app_theme', 'dark'));
+      }
+    });
+  </script>
+  <div id="detail-settings-overlay" style="display:none; position:fixed; inset:0; width:100vw; height:100dvh; z-index:750; background:var(--eb-bg, #0b1220);">
+    <iframe id="detail-settings-frame" title="Para Book 앱 설정" style="width:100%; height:100%; border:none; display:block;"></iframe>
+  </div>
+</body>
+</html>

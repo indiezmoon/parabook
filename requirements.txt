@@ -1,0 +1,2 @@
+# Optional: only required for server-side Google Drive public folder sync via serve_offline.py / scripts/gdrive_sync.py
+requests>=2.28.0
