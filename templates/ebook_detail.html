@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>{{ info.title or book.title }} - Para Book</title>
-  <link href="/static/css/fonts.css" rel="stylesheet">
+  <link href="{{ base_path }}/static/css/fonts.css" rel="stylesheet">
   <script src="{{ url_for('static', filename='js/ebook_theme.js') }}"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -340,16 +340,16 @@
     }
   </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ebook_theme.css') }}">
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="{{ base_path }}/manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Para Book">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32.png">
-  <link rel="icon" type="image/svg+xml" href="/static/images/icon-192.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
-  <script src="/offline-client.js" defer></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ base_path }}/static/images/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="{{ base_path }}/static/images/icon-192.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ base_path }}/static/images/apple-touch-icon.png">
+  <script src="{{ base_path }}/offline-client.js" defer></script>
 </head>
 <body>
   <header class="detail-header">
@@ -581,7 +581,7 @@
           if (chapterNum) qs.set('chapter', String(chapterNum));
           if (chapterTitle) qs.set('title', String(chapterTitle));
           setTimeout(() => {
-            window.location.href = `/ebook?${qs.toString()}`;
+            window.location.href = window.parabookUrl(`/ebook?${qs.toString()}`);
           }, 600);
         } else {
           showDetailToast(data.message || '처리에 실패했습니다.');

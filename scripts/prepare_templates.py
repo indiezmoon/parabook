@@ -2,6 +2,7 @@
 """
 Prepares and bundles HTML templates in templates/ into backend/templates_bundle.js
 for instant Service Worker Nunjucks rendering in Para Book.
+Supports both root (/) and subpath deployments (e.g. GitHub Pages /parabook/).
 """
 import json
 import os
@@ -12,16 +13,16 @@ TEMPLATES_DIR = os.path.join(PROJECT_DIR, 'templates')
 BUNDLE_PATH = os.path.join(PROJECT_DIR, 'backend', 'templates_bundle.js')
 
 PWA_HEAD_SNIPPET = (
-    '  <link rel="manifest" href="/manifest.json">\n'
+    '  <link rel="manifest" href="{{ base_path }}/manifest.json">\n'
     '  <meta name="theme-color" content="#0f172a">\n'
     '  <meta name="mobile-web-app-capable" content="yes">\n'
     '  <meta name="apple-mobile-web-app-capable" content="yes">\n'
     '  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
     '  <meta name="apple-mobile-web-app-title" content="Para Book">\n'
-    '  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32.png">\n'
-    '  <link rel="icon" type="image/svg+xml" href="/static/images/icon-192.svg">\n'
-    '  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">\n'
-    '  <script src="/offline-client.js" defer></script>\n'
+    '  <link rel="icon" type="image/png" sizes="32x32" href="{{ base_path }}/static/images/favicon-32.png">\n'
+    '  <link rel="icon" type="image/svg+xml" href="{{ base_path }}/static/images/icon-192.svg">\n'
+    '  <link rel="apple-touch-icon" sizes="180x180" href="{{ base_path }}/static/images/apple-touch-icon.png">\n'
+    '  <script src="{{ base_path }}/offline-client.js" defer></script>\n'
 )
 
 
@@ -31,12 +32,12 @@ def transform_html(rel_name, content):
     content = re.sub(r'[ \t]*<link[^>]+fonts\.gstatic\.com[^>]*>\r?\n?', '', content)
     content = re.sub(
         r'<link[^>]+href="https://fonts\.googleapis\.com/css2\?[^"]+"[^>]*>',
-        '<link href="/static/css/fonts.css" rel="stylesheet">',
+        '<link href="{{ base_path }}/static/css/fonts.css" rel="stylesheet">',
         content,
     )
     content = re.sub(
         r'<link[^>]+href="https://cdn\.jsdelivr\.net/gh/orioncactus/pretendard/[^"]+"[^>]*>',
-        '<link rel="stylesheet" href="/static/css/fonts.css">',
+        '<link rel="stylesheet" href="{{ base_path }}/static/css/fonts.css">',
         content,
     )
 
@@ -59,17 +60,52 @@ def transform_html(rel_name, content):
     content = re.sub(r'(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})', _fix_jinja_tag, content)
 
     # 4. Inject PWA manifest & SW keepalive into Para Book pages (idempotent)
-    if '/offline-client.js' not in content:
+    if 'offline-client.js' not in content:
         content = content.replace('</head>', PWA_HEAD_SNIPPET + '</head>', 1)
 
     # 5. Inject PDF.js client-side helper into ebook.html (idempotent)
-    if rel_name == 'ebook.html' and '/offline-ebook-pdf.js' not in content:
+    if rel_name == 'ebook.html' and 'offline-ebook-pdf.js' not in content:
         pdf_scripts = (
-            '  <script src="/vendor/pdf.min.js"></script>\n'
-            '  <script src="/offline-ebook-pdf.js"></script>\n'
+            '  <script src="{{ base_path }}/vendor/pdf.min.js"></script>\n'
+            '  <script src="{{ base_path }}/offline-ebook-pdf.js"></script>\n'
             '</head>'
         )
         content = content.replace('</head>', pdf_scripts, 1)
+
+    # 6. Prefix root-relative HTML attributes for subpath deployments (idempotent)
+    for attr in ('href', 'src'):
+        for prefix in ('/static/css/', '/static/js/', '/static/images/', '/vendor/', '/api/ebook/', '/manifest.json', '/offline-client.js', '/offline-ebook-pdf.js'):
+            content = content.replace(f'{attr}="{prefix}', f'{attr}="{{{{ base_path }}}}{prefix}')
+
+    # 7. Prefix dynamic JS URLs & navigations in templates (idempotent)
+    content = content.replace(
+        "window.location.href = `/ebook/book/${bookId}`;",
+        "window.location.href = window.parabookUrl(`/ebook/book/${bookId}`);",
+    )
+    content = content.replace(
+        "window.location.href = `/ebook?${qs.toString()}`;",
+        "window.location.href = window.parabookUrl(`/ebook?${qs.toString()}`);",
+    )
+    content = content.replace(
+        "return `/api/ebook/comic/${bookId}/page/${pageIdx}`;",
+        "return window.parabookUrl(`/api/ebook/comic/${bookId}/page/${pageIdx}`);",
+    )
+    content = content.replace(
+        "return `/api/ebook/pdf/${bookId}/page/${pageIdx}`;",
+        "return window.parabookUrl(`/api/ebook/pdf/${bookId}/page/${pageIdx}`);",
+    )
+    content = content.replace(
+        "img.src = `/api/ebook/comic/${bookId}/page/${pageIdx}`;",
+        "img.src = window.parabookUrl(`/api/ebook/comic/${bookId}/page/${pageIdx}`);",
+    )
+    content = content.replace(
+        "const url = `/api/ebook/progress/${currentBook.id}`;",
+        "const url = window.parabookUrl(`/api/ebook/progress/${currentBook.id}`);",
+    )
+    content = content.replace(
+        "img.src = `/api/ebook/pdf/${bookId}/page/${pageIdx}`;",
+        "img.src = window.parabookUrl(`/api/ebook/pdf/${bookId}/page/${pageIdx}`);",
+    )
 
     return content
 

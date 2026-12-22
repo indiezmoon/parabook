@@ -1,22 +1,23 @@
 // Para Book — Standalone Offline Browser JS + SQLite (WASM) Service Worker Backend
-const SW_VER = 'v1';
+const SW_VER = 'v2';
 const CACHE_NAME = `parabook-offline-shell-${SW_VER}`;
 const RUNTIME_CACHE = `parabook-offline-runtime-${SW_VER}`;
 
 importScripts(
-  `/precache_list.js?v=${SW_VER}`,
-  '/vendor/sql-wasm.js',
-  '/vendor/nunjucks.min.js',
-  '/vendor/jszip.min.js',
-  `/backend/templates_bundle.js?v=${SW_VER}`,
-  `/backend/idb.js?v=${SW_VER}`,
-  `/backend/sqlite_manager.js?v=${SW_VER}`,
-  `/backend/template_engine.js?v=${SW_VER}`,
-  `/backend/router.js?v=${SW_VER}`,
-  `/backend/db_helpers.js?v=${SW_VER}`,
-  `/backend/engines/ebook_data.js?v=${SW_VER}`,
-  `/backend/routes/offline_admin.js?v=${SW_VER}`,
-  `/backend/routes/ebook.js?v=${SW_VER}`
+  `backend/base_path.js?v=${SW_VER}`,
+  `precache_list.js?v=${SW_VER}`,
+  'vendor/sql-wasm.js',
+  'vendor/nunjucks.min.js',
+  'vendor/jszip.min.js',
+  `backend/templates_bundle.js?v=${SW_VER}`,
+  `backend/idb.js?v=${SW_VER}`,
+  `backend/sqlite_manager.js?v=${SW_VER}`,
+  `backend/template_engine.js?v=${SW_VER}`,
+  `backend/router.js?v=${SW_VER}`,
+  `backend/db_helpers.js?v=${SW_VER}`,
+  `backend/engines/ebook_data.js?v=${SW_VER}`,
+  `backend/routes/offline_admin.js?v=${SW_VER}`,
+  `backend/routes/ebook.js?v=${SW_VER}`
 );
 
 const MIME_BY_EXT = {
@@ -42,13 +43,13 @@ function guessMime(pathname) {
   return MIME_BY_EXT[pathname.slice(dot).toLowerCase()] || 'application/octet-stream';
 }
 
-function isHeavyStaticAsset(url) {
+function isHeavyStaticAsset(appPath) {
   return (
-    url.startsWith('/data/') ||
-    url.startsWith('/vendor/') ||
-    url.startsWith('/static/fonts/') ||
-    url.startsWith('/static/images/') ||
-    url.startsWith('/static/files/')
+    appPath.startsWith('/data/') ||
+    appPath.startsWith('/vendor/') ||
+    appPath.startsWith('/static/fonts/') ||
+    appPath.startsWith('/static/images/') ||
+    appPath.startsWith('/static/files/')
   );
 }
 
@@ -56,23 +57,24 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     const list = self.PARABOOK_PRECACHE || self.SIMPHONE_PRECACHE || [];
-    await Promise.all(list.map(async (url) => {
+    await Promise.all(list.map(async (rawUrl) => {
       try {
-        const encoded = encodeURI(url);
+        const fullUrl = self.parabookUrl(rawUrl);
+        const encoded = encodeURI(fullUrl);
         let resp = null;
-        if (isHeavyStaticAsset(url)) {
-          resp = (await caches.match(url)) || (encoded !== url ? await caches.match(encoded) : null);
+        if (isHeavyStaticAsset(rawUrl)) {
+          resp = (await caches.match(fullUrl)) || (encoded !== fullUrl ? await caches.match(encoded) : null);
         }
         if (!resp) {
           const req = new Request(encoded, { cache: 'reload' });
           resp = await fetch(req);
         }
         if (resp && resp.ok) {
-          await cache.put(url, resp.clone());
-          if (encoded !== url) await cache.put(encoded, resp);
+          await cache.put(fullUrl, resp.clone());
+          if (encoded !== fullUrl) await cache.put(encoded, resp);
         }
       } catch (e) {
-        console.warn('[ParaBook SW] Precache skip:', url, e);
+        console.warn('[ParaBook SW] Precache skip:', rawUrl, e);
       }
     }));
     await self.skipWaiting();
@@ -91,12 +93,12 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-async function handleStaticAsset(request, pathname) {
-  // 1. Check IndexedDB for user-uploaded custom fonts & ebooks
-  if (pathname.startsWith('/static/files/fonts/') || pathname.startsWith('/static/files/ebooks/')) {
+async function handleStaticAsset(request, fullPathname, appPath) {
+  // 1. Check IndexedDB for user-uploaded custom fonts & ebooks (stored under canonical /static/files/* keys)
+  if (appPath.startsWith('/static/files/fonts/') || appPath.startsWith('/static/files/ebooks/')) {
     try {
-      const decoded = decodeURIComponent(pathname);
-      const idbBytes = (await self.SimIDB.get('files', decoded)) || (await self.SimIDB.get('files', pathname));
+      const decoded = decodeURIComponent(appPath);
+      const idbBytes = (await self.SimIDB.get('files', decoded)) || (await self.SimIDB.get('files', appPath));
       if (idbBytes) {
         return new Response(idbBytes, {
           status: 200,
@@ -110,7 +112,10 @@ async function handleStaticAsset(request, pathname) {
   }
 
   // 2. Cache-First
-  const cached = (await caches.match(request)) || (await caches.match(pathname)) || (await caches.match(decodeURIComponent(pathname)));
+  const cached =
+    (await caches.match(request)) ||
+    (await caches.match(fullPathname)) ||
+    (await caches.match(decodeURIComponent(fullPathname)));
   if (cached) return cached;
 
   // 3. Network with on-demand runtime caching
@@ -122,7 +127,7 @@ async function handleStaticAsset(request, pathname) {
     }
     return netResp;
   } catch (e) {
-    return new Response('Offline asset unavailable: ' + pathname, { status: 404 });
+    return new Response('Offline asset unavailable: ' + appPath, { status: 404 });
   }
 }
 
@@ -131,29 +136,31 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   if (url.origin !== self.location.origin) return;
+  if (!self.isWithinParabookBase(url.pathname)) return;
 
-  const pathname = url.pathname;
+  const fullPathname = url.pathname;
+  const appPath = self.stripParabookBase(fullPathname);
 
   // Pass local host bridge endpoints straight through to serve_offline.py
-  if (pathname.startsWith('/_offline_host/')) return;
+  if (appPath.startsWith('/_offline_host/')) return;
 
   if (
-    pathname.startsWith('/static/') ||
-    pathname.startsWith('/vendor/') ||
-    pathname.startsWith('/data/') ||
-    pathname.startsWith('/backend/') ||
-    pathname === '/manifest.json' ||
-    pathname === '/favicon.ico' ||
-    pathname === '/precache_list.js' ||
-    pathname === '/offline-client.js' ||
-    pathname === '/offline-ebook-pdf.js' ||
-    pathname === '/index.html'
+    appPath.startsWith('/static/') ||
+    appPath.startsWith('/vendor/') ||
+    appPath.startsWith('/data/') ||
+    appPath.startsWith('/backend/') ||
+    appPath === '/manifest.json' ||
+    appPath === '/favicon.ico' ||
+    appPath === '/precache_list.js' ||
+    appPath === '/offline-client.js' ||
+    appPath === '/offline-ebook-pdf.js' ||
+    appPath === '/index.html'
   ) {
-    event.respondWith(handleStaticAsset(req, pathname));
+    event.respondWith(handleStaticAsset(req, fullPathname, appPath));
     return;
   }
 
-  const matched = self.SimRouter.match(req.method, pathname);
+  const matched = self.SimRouter.match(req.method, appPath);
   if (matched) {
     const respPromise = self.SimRouter.dispatch(req);
     event.respondWith(respPromise);
@@ -161,5 +168,5 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(handleStaticAsset(req, pathname));
+  event.respondWith(handleStaticAsset(req, fullPathname, appPath));
 });

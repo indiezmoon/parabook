@@ -1,49 +1,49 @@
-/* Local Offline Fonts for SimPhone OS */
+/* Local Offline Fonts for Para Book */
 @font-face {
   font-family: 'Pretendard';
   font-weight: 400;
   font-display: swap;
-  src: url('/static/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-Regular.subset.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Pretendard';
   font-weight: 500;
   font-display: swap;
-  src: url('/static/fonts/Pretendard-Medium.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-Medium.subset.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Pretendard';
   font-weight: 600;
   font-display: swap;
-  src: url('/static/fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Pretendard';
   font-weight: 700;
   font-display: swap;
-  src: url('/static/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-Bold.subset.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Pretendard';
   font-weight: 800;
   font-display: swap;
-  src: url('/static/fonts/Pretendard-ExtraBold.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-ExtraBold.subset.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Pretendard';
   font-weight: 900;
   font-display: swap;
-  src: url('/static/fonts/Pretendard-ExtraBold.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-ExtraBold.subset.woff2') format('woff2');
 }
 @font-face {
   font-family: 'JetBrains Mono';
   font-weight: 500;
   font-display: swap;
-  src: url('/static/fonts/JetBrainsMono-Medium.woff2') format('woff2');
+  src: url('../fonts/JetBrainsMono-Medium.woff2') format('woff2');
 }
 @font-face {
   font-family: 'JetBrains Mono';
   font-weight: 700;
   font-display: swap;
-  src: url('/static/fonts/JetBrainsMono-Bold.woff2') format('woff2');
+  src: url('../fonts/JetBrainsMono-Bold.woff2') format('woff2');
 }

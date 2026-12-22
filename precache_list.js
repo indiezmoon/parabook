@@ -31,6 +31,7 @@ self.PARABOOK_PRECACHE = [
   "/static/images/icon-maskable-192.png",
   "/static/images/icon-maskable-512.png",
   "/static/images/icon-maskable.svg",
+  "/backend/base_path.js",
   "/backend/db_helpers.js",
   "/backend/idb.js",
   "/backend/router.js",

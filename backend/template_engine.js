@@ -89,20 +89,22 @@
     return str ? '?' + str : '';
   }
 
+  const withBase = (p) => (global.parabookUrl ? global.parabookUrl(p) : p);
+
   function urlFor(endpoint, kwargs) {
     const p = kwargs || {};
     switch (endpoint) {
       case 'static':
-        return '/static/' + String(p.filename || '').replace(/^\/+/, '');
+        return withBase('/static/' + String(p.filename || '').replace(/^\/+/, ''));
       case 'index':
       case 'ebook_page':
-        return '/ebook' + buildQueryString(p);
+        return withBase('/ebook' + buildQueryString(p));
       case 'ebook_detail_page':
-        return `/ebook/book/${p.book_id}` + buildQueryString(p, ['book_id']);
+        return withBase(`/ebook/book/${p.book_id}` + buildQueryString(p, ['book_id']));
       case 'ebook_settings_page':
-        return '/ebook/settings' + buildQueryString(p);
+        return withBase('/ebook/settings' + buildQueryString(p));
       default:
-        return '/' + endpoint + buildQueryString(p);
+        return withBase('/' + endpoint + buildQueryString(p));
     }
   }
 
@@ -121,8 +123,15 @@
     };
   }
 
+  function buildBaseBootstrapScript(basePath) {
+    const bJson = JSON.stringify(basePath || '');
+    return `<script>(function(){var B=${bJson};window.PARABOOK_BASE=B;window.parabookUrl=function(p){if(typeof p!=='string'||p.charAt(0)!=='/')return p;if(B&&(p===B||p.indexOf(B+'/')===0))return p;return B+p;};if(B&&window.fetch){var origFetch=window.fetch;window.fetch=function(input,init){if(typeof input==='string'&&input.charAt(0)==='/'){input=window.parabookUrl(input);}return origFetch.call(this,input,init);};}})();</script>`;
+  }
+
   function render(templateName, context = {}, reqCtx = null) {
+    const basePath = global.PARABOOK_BASE || '';
     const fullCtx = Object.assign({}, context, {
+      base_path: basePath,
       url_for: urlFor,
       request: buildRequestObj(reqCtx),
       range: (start, stop, step) => {
@@ -134,7 +143,12 @@
         return arr;
       },
     });
-    return env.render(templateName, fullCtx);
+    const html = env.render(templateName, fullCtx);
+    const bootScript = buildBaseBootstrapScript(basePath);
+    if (/<head[^>]*>/i.test(html)) {
+      return html.replace(/<head[^>]*>/i, (m) => m + '\n  ' + bootScript);
+    }
+    return bootScript + html;
   }
 
   global.SimTemplates = {

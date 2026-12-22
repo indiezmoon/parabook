@@ -456,7 +456,10 @@
           if (!s || /^(#|data:|https?:|mailto:|blob:|\/api\/)/i.test(s)) return full;
           const clean = s.split('#')[0].split('?')[0];
           const resolved = posixNormJoin(entryDir, decodeURIComponent(clean));
-          return `${pre}/api/ebook/epub-asset/${bookId}/${encodeURI(resolved)}${post}`;
+          const assetUrl = global.parabookUrl
+            ? global.parabookUrl(`/api/ebook/epub-asset/${bookId}/${encodeURI(resolved)}`)
+            : `/api/ebook/epub-asset/${bookId}/${encodeURI(resolved)}`;
+          return `${pre}${assetUrl}${post}`;
         });
       }
 
@@ -831,7 +834,7 @@
     } else if (ftype === 'pdf' && bookDict.file_path) {
       const bytes = await loadBookBytes(bookDict.file_path);
       bookDict.is_pdf = true;
-      bookDict.pdf_raw_url = `/api/ebook/raw/${bookId}`;
+      bookDict.pdf_raw_url = global.parabookUrl ? global.parabookUrl(`/api/ebook/raw/${bookId}`) : `/api/ebook/raw/${bookId}`;
       if (bytes) {
         const est = bookDict.page_count > 0 ? bookDict.page_count : estimatePdfPageCount(bytes);
         bookDict.pdf_page_count = est;
@@ -1459,7 +1462,8 @@
     // 1. Prefer local host bridge (serve_offline.py) when running locally (supports public folder sync without API key)
     let hostUnavailable = false;
     try {
-      const hostResp = await fetch('/_offline_host/gdrive/sync', {
+      const hostUrl = global.parabookUrl ? global.parabookUrl('/_offline_host/gdrive/sync') : '/_offline_host/gdrive/sync';
+      const hostResp = await fetch(hostUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

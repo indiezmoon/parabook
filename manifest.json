@@ -1,12 +1,12 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "Para Book",
   "short_name": "ParaBook",
   "description": "Offline-first Ebook, PDF & Comic Reader PWA powered by Browser JS + SQLite WASM",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
@@ -18,31 +18,31 @@
   },
   "icons": [
     {
-      "src": "/static/images/icon-192.png",
+      "src": "static/images/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/static/images/icon-512.png",
+      "src": "static/images/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/static/images/icon-maskable-192.png",
+      "src": "static/images/icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/static/images/icon-maskable-512.png",
+      "src": "static/images/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/static/images/icon-512.svg",
+      "src": "static/images/icon-512.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -53,10 +53,10 @@
       "name": "내 서재",
       "short_name": "내 서재",
       "description": "Para Book 내 서재 열기",
-      "url": "/",
+      "url": "./",
       "icons": [
         {
-          "src": "/static/images/icon-192.png",
+          "src": "static/images/icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -66,10 +66,10 @@
       "name": "북스토어",
       "short_name": "북스토어",
       "description": "Para Book 북스토어 열기",
-      "url": "/#shop",
+      "url": "./#shop",
       "icons": [
         {
-          "src": "/static/images/icon-192.png",
+          "src": "static/images/icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -79,10 +79,10 @@
       "name": "리더 설정",
       "short_name": "설정",
       "description": "테마 · 글꼴 · 동기화 설정",
-      "url": "/ebook/settings",
+      "url": "./ebook/settings",
       "icons": [
         {
-          "src": "/static/images/icon-192.png",
+          "src": "static/images/icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }

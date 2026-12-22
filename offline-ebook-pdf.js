@@ -1,8 +1,24 @@
 // Client-side Offline PDF.js Renderer Hook for ebook.html
 // Intercepts <img src="/api/ebook/pdf/{bookId}/page/{pageIdx}"> and renders via vendored PDF.js
 (function () {
+  function detectBase() {
+    if (typeof window.PARABOOK_BASE === 'string') return window.PARABOOK_BASE;
+    try {
+      const cur = document.currentScript && document.currentScript.src;
+      if (cur) return new URL('./', cur).pathname.replace(/\/$/, '');
+    } catch (e) {}
+    return '';
+  }
+  const BASE_PATH = detectBase();
+  const withBase = (p) => {
+    const s = String(p || '');
+    if (!s.startsWith('/')) return s;
+    if (BASE_PATH && (s === BASE_PATH || s.startsWith(BASE_PATH + '/'))) return s;
+    return BASE_PATH + s;
+  };
+
   if (typeof pdfjsLib !== 'undefined') {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.min.js';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = withBase('/vendor/pdf.worker.min.js');
   }
 
   const pdfDocCache = new Map();
@@ -10,7 +26,7 @@
 
   async function getPdfDoc(bookId) {
     if (pdfDocCache.has(bookId)) return pdfDocCache.get(bookId);
-    const p = pdfjsLib.getDocument({ url: `/api/ebook/raw/${bookId}` }).promise;
+    const p = pdfjsLib.getDocument({ url: withBase(`/api/ebook/raw/${bookId}`) }).promise;
     pdfDocCache.set(bookId, p);
     try {
       return await p;

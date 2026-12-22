@@ -5,6 +5,27 @@
   const VALID_THEMES = ['dark', 'light', 'sepia', 'forest', 'amoled'];
   const LS_PREFIX = 'parabook_';
 
+  function detectBase() {
+    if (typeof window.PARABOOK_BASE === 'string') return window.PARABOOK_BASE;
+    try {
+      const cur = document.currentScript && document.currentScript.src;
+      if (cur) {
+        const u = new URL(cur);
+        const idx = u.pathname.indexOf('/static/js/');
+        if (idx >= 0) return u.pathname.slice(0, idx);
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function withBase(p) {
+    const s = String(p || '');
+    if (!s.startsWith('/')) return s;
+    const base = detectBase();
+    if (base && (s === base || s.startsWith(base + '/'))) return s;
+    return base + s;
+  }
+
   const THEME_LABELS = {
     dark: '미드나잇 다크',
     light: '화이트 라이트',
@@ -63,7 +84,8 @@
     fonts.forEach((f) => {
       if (!f || !f.id || !f.family || !f.url) return;
       const safeFam = String(f.family).replace(/["'\\]/g, '');
-      const safeUrl = String(f.url).replace(/["'\\]/g, '');
+      const resolvedUrl = f.kind === 'css' ? f.url : withBase(f.url);
+      const safeUrl = String(resolvedUrl).replace(/["'\\]/g, '');
       if (f.kind === 'css') {
         activeCssIds.add(f.id);
         let linkEl = document.querySelector(`link[data-parabook-font-id="${f.id}"]`);
@@ -168,7 +190,7 @@
 
   async function saveServerSettings(partial) {
     try {
-      const res = await fetch('/api/ebook/settings', {
+      const res = await fetch(withBase('/api/ebook/settings'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(partial || {})

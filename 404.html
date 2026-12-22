@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Para Book</title>
+  <script>
+    (function () {
+      var p = window.location.pathname;
+      var m = /^(.*?)(\/ebook(?:\/.*)?)$/.exec(p);
+      var target = m ? (m[1] + '/') : (p.indexOf('/parabook/') === 0 ? '/parabook/' : '/');
+      window.location.replace(target + window.location.search + window.location.hash);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

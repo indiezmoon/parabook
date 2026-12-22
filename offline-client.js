@@ -1,5 +1,23 @@
 // Client-side helper for Para Book Offline PWA
 (function () {
+  function detectBase() {
+    if (typeof window.PARABOOK_BASE === 'string') return window.PARABOOK_BASE;
+    try {
+      const cur = document.currentScript && document.currentScript.src;
+      if (cur) return new URL('./', cur).pathname.replace(/\/$/, '');
+    } catch (e) {}
+    return '';
+  }
+  const BASE_PATH = detectBase();
+  const withBase = (p) => {
+    const s = String(p || '');
+    if (!s.startsWith('/')) return s;
+    if (BASE_PATH && (s === BASE_PATH || s.startsWith(BASE_PATH + '/'))) return s;
+    return BASE_PATH + s;
+  };
+  const SW_URL = withBase('/sw.js');
+  const SW_SCOPE = (BASE_PATH || '') + '/';
+
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloadedForUpdate = false;
@@ -10,7 +28,7 @@
         window.location.reload();
       });
     }
-    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+    navigator.serviceWorker.register(SW_URL, { scope: SW_SCOPE, updateViaCache: 'none' })
       .then((reg) => {
         if (navigator.onLine) reg.update().catch(() => {});
       })
@@ -165,7 +183,7 @@
 
   window.ParaBookOffline = {
     async exportDb() {
-      const res = await fetch('/api/offline/export/parabook');
+      const res = await fetch(withBase('/api/offline/export/parabook'));
       if (!res.ok) throw new Error('Export failed: ' + res.status);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -180,14 +198,14 @@
     async importDb(file) {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch('/api/offline/import/parabook', {
+      const res = await fetch(withBase('/api/offline/import/parabook'), {
         method: 'POST',
         body: fd,
       });
       return await res.json();
     },
     async resetAll() {
-      const res = await fetch('/api/offline/reset', { method: 'POST' });
+      const res = await fetch(withBase('/api/offline/reset'), { method: 'POST' });
       return await res.json();
     },
   };

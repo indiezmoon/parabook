@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Para Book — Offline Ebook Reader</title>
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Para Book">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32.png">
-  <link rel="icon" type="image/svg+xml" href="/static/images/icon-192.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
-  <link href="/static/css/fonts.css" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="static/images/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="static/images/icon-192.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="static/images/apple-touch-icon.png">
+  <link href="static/css/fonts.css" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -101,7 +101,7 @@
 </head>
 <body>
   <div class="boot-card">
-    <div class="logo"><img src="/static/images/icon-192.png" alt="Para Book" width="72" height="72" style="width:100%;height:100%;display:block;"></div>
+    <div class="logo"><img src="static/images/icon-192.png" alt="Para Book" width="72" height="72" style="width:100%;height:100%;display:block;"></div>
     <h1>Para Book</h1>
     <p class="sub">브라우저 오프라인 전자책 리더(EPUB · PDF · CBZ · TXT)와 SQLite(WASM) 서재를 초기화하고 있습니다.<br>초기 1회 로딩 후 인터넷 없이도 완전히 동작합니다.</p>
     <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
@@ -134,8 +134,12 @@
       }
 
       try {
+        const baseUrl = new URL('./', window.location.href);
+        const swUrl = new URL('sw.js', baseUrl).pathname;
+        const scopePath = baseUrl.pathname;
+
         setProgress(25, '오프라인 리더 서비스 워커 등록 중...');
-        const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
+        const reg = await navigator.serviceWorker.register(swUrl, { scope: scopePath, updateViaCache: 'none' });
 
         if (!navigator.serviceWorker.controller) {
           setProgress(45, '서비스 워커 활성화 대기 중...');
@@ -150,7 +154,8 @@
         }
 
         setProgress(70, '오프라인 서재 데이터베이스 (parabook.db) 로드 중...');
-        const readyRes = await fetch('/api/offline/init');
+        const initUrl = new URL('api/offline/init', baseUrl).pathname;
+        const readyRes = await fetch(initUrl);
         if (!readyRes.ok) {
           throw new Error('엔진 초기화 응답 오류: HTTP ' + readyRes.status);
         }
@@ -161,8 +166,11 @@
 
         setProgress(100, '준비 완료! Para Book 서재로 진입합니다...');
         const targetHash = window.location.hash || '';
+        const targetUrl = new URL('./', baseUrl);
+        targetUrl.search = '?booted=1';
+        targetUrl.hash = targetHash;
         setTimeout(() => {
-          window.location.replace('/?booted=1' + targetHash);
+          window.location.replace(targetUrl.href);
         }, 200);
       } catch (err) {
         console.error('[ParaBook Boot]', err);

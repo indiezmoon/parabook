@@ -1,7 +1,9 @@
 // SQLite WASM (sql.js) manager with IndexedDB persistence for Para Book
 (function (global) {
+  const resolveAsset = (p) => (global.parabookUrl ? global.parabookUrl(p) : p);
+
   const DB_URLS = {
-    parabook: '/data/parabook.db',
+    parabook: resolveAsset('/data/parabook.db'),
   };
 
   function resolveName(name) {
@@ -18,7 +20,7 @@
   async function ensureSqlJs() {
     if (_SQL) return _SQL;
     _SQL = await initSqlJs({
-      locateFile: (file) => '/vendor/' + file,
+      locateFile: (file) => resolveAsset('/vendor/' + file),
     });
     return _SQL;
   }

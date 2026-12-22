@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Para Book</title>
-  <link href="/static/css/fonts.css" rel="stylesheet">
+  <link href="{{ base_path }}/static/css/fonts.css" rel="stylesheet">
   <script src="{{ url_for('static', filename='js/ebook_theme.js') }}"></script>
   <style>
     * {
@@ -2183,18 +2183,18 @@
     }
   </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ebook_theme.css') }}">
-  <script src="/vendor/pdf.min.js"></script>
-  <script src="/offline-ebook-pdf.js"></script>
-  <link rel="manifest" href="/manifest.json">
+  <script src="{{ base_path }}/vendor/pdf.min.js"></script>
+  <script src="{{ base_path }}/offline-ebook-pdf.js"></script>
+  <link rel="manifest" href="{{ base_path }}/manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Para Book">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32.png">
-  <link rel="icon" type="image/svg+xml" href="/static/images/icon-192.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
-  <script src="/offline-client.js" defer></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ base_path }}/static/images/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="{{ base_path }}/static/images/icon-192.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ base_path }}/static/images/apple-touch-icon.png">
+  <script src="{{ base_path }}/offline-client.js" defer></script>
 </head>
 <body>
 
@@ -2259,9 +2259,9 @@
         <div class="library-book-cover" style="background: {{ book.cover_color }}; overflow: hidden;">
           <span class="cover-emoji">{{ book.cover_emoji }}</span>
           {% if book.file_type in ['cbz', 'cbr'] %}
-          <img class="comic-cover-thumb" src="/api/ebook/comic/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
+          <img class="comic-cover-thumb" src="{{ base_path }}/api/ebook/comic/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
           {% elif book.file_type == 'pdf' %}
-          <img class="comic-cover-thumb" src="/api/ebook/pdf/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
+          <img class="comic-cover-thumb" src="{{ base_path }}/api/ebook/pdf/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
           {% endif %}
           <span class="book-format-tag {% if book.file_type == 'epub' %}format-epub{% elif book.file_type in ['cbz', 'cbr'] %}format-comic{% elif book.file_type == 'pdf' %}format-pdf{% endif %}">{{ book.file_type.toUpperCase() }}</span>
         </div>
@@ -2468,9 +2468,9 @@
           <div class="shop-book-cover" style="background: {{ book.cover_color }}; overflow: hidden;">
             <span class="cover-emoji">{{ book.cover_emoji }}</span>
             {% if book.file_type in ['cbz', 'cbr'] %}
-            <img class="comic-cover-thumb" src="/api/ebook/comic/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
+            <img class="comic-cover-thumb" src="{{ base_path }}/api/ebook/comic/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
             {% elif book.file_type == 'pdf' %}
-            <img class="comic-cover-thumb" src="/api/ebook/pdf/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
+            <img class="comic-cover-thumb" src="{{ base_path }}/api/ebook/pdf/{{ book.id }}/page/0" alt="" loading="lazy" onerror="this.style.display='none'">
             {% endif %}
             <span class="book-format-tag {% if book.file_type == 'epub' %}format-epub{% elif book.file_type in ['cbz', 'cbr'] %}format-comic{% elif book.file_type == 'pdf' %}format-pdf{% endif %}" style="top:3px; right:3px;">{{ book.file_type.toUpperCase() }}</span>
           </div>
@@ -3198,7 +3198,7 @@
     }
 
     function openBookDetail(bookId) {
-      window.location.href = `/ebook/book/${bookId}`;
+      window.location.href = window.parabookUrl(`/ebook/book/${bookId}`);
     }
 
     function openCategoryDrawer() {
@@ -3599,9 +3599,9 @@
 
     function getRasterPageImageUrl(bookId, pageIdx) {
       if (isPdfBook) {
-        return `/api/ebook/pdf/${bookId}/page/${pageIdx}`;
+        return window.parabookUrl(`/api/ebook/pdf/${bookId}/page/${pageIdx}`);
       }
-      return `/api/ebook/comic/${bookId}/page/${pageIdx}`;
+      return window.parabookUrl(`/api/ebook/comic/${bookId}/page/${pageIdx}`);
     }
 
     function setComicDirection(isRtl) {
@@ -4467,7 +4467,7 @@
       writeLocalBookProgress(currentBook.id, payload);
       updateLibraryProgressUI(currentBook.id, payload.percent);
 
-      const url = `/api/ebook/progress/${currentBook.id}`;
+      const url = window.parabookUrl(`/api/ebook/progress/${currentBook.id}`);
       const bodyStr = JSON.stringify(payload);
       if (useBeacon && navigator.sendBeacon) {
         try {

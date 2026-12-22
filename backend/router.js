@@ -56,7 +56,7 @@
 
     async dispatch(request) {
       const urlObj = new URL(request.url);
-      const pathname = urlObj.pathname;
+      const pathname = global.stripParabookBase ? global.stripParabookBase(urlObj.pathname) : urlObj.pathname;
       const matched = this.match(request.method, pathname);
       if (!matched) return null;
 
@@ -138,9 +138,10 @@
   }
 
   function redirectResponse(location, status = 302) {
+    const resolved = global.parabookUrl ? global.parabookUrl(location) : location;
     return new Response(null, {
       status,
-      headers: { Location: location },
+      headers: { Location: resolved },
     });
   }
 
