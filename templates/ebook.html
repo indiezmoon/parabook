@@ -2321,9 +2321,14 @@
           <span style="display: inline-block; animation: spin 1s linear infinite;">🔄</span> 확인 중
         </span>
       </div>
-      <button type="button" class="btn-gdrive-sync" onclick="openGdriveModal()" style="display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0;">
-        <span>☁️</span> 폴더 설정
-      </button>
+      <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+        <button type="button" class="btn-gdrive-viewer" onclick="openGdriveFolderViewer()" title="Google Drive 폴더 뷰어 열기" style="display: inline-flex; align-items: center; gap: 5px; background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.35); color: #93c5fd; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0;">
+          <span>📂</span> 드라이브
+        </button>
+        <button type="button" class="btn-gdrive-sync" onclick="openGdriveModal()" style="display: inline-flex; align-items: center; gap: 5px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0;">
+          <span>☁️</span> 폴더 설정
+        </button>
+      </div>
     </div>
 
     <!-- Active Category Filter Banner (Shown when a specific domestic category or view is picked) -->
@@ -5596,6 +5601,77 @@
       </div>
     </div>
   </div>
+
+  <!-- =========================================================================
+       Embedded Google Drive Folder Viewer Modal
+       ========================================================================= -->
+  <div id="gdrive-viewer-modal" onclick="if(event.target===this) closeGdriveFolderViewer()" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.82); backdrop-filter:blur(8px); z-index:430; align-items:center; justify-content:center; padding:12px;">
+    <div style="background:var(--eb-card, #1e293b); border:1px solid var(--eb-border-strong, rgba(255,255,255,0.14)); border-radius:16px; width:100%; max-width:720px; height:min(82vh, 720px); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 45px rgba(0,0,0,0.6); color:var(--eb-text, #f8fafc);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; border-bottom:1px solid var(--eb-border, rgba(255,255,255,0.1)); flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+          <span style="font-size:18px;">📂</span>
+          <span style="font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Google Drive 폴더 뷰어</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <div style="display:flex; background:rgba(255,255,255,0.08); border-radius:7px; padding:2px;">
+            <button type="button" id="btn-gdrive-view-list" onclick="setGdriveViewerMode('list')" style="background:rgba(59,130,246,0.38); border:none; color:#fff; padding:3px 8px; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer;">리스트</button>
+            <button type="button" id="btn-gdrive-view-grid" onclick="setGdriveViewerMode('grid')" style="background:transparent; border:none; color:#94a3b8; padding:3px 8px; border-radius:5px; font-size:11px; font-weight:700; cursor:pointer;">그리드</button>
+          </div>
+          <a href="https://drive.google.com/drive/folders/1u6Wlh2_rMeRIhRqK97nBynz9zZJii613" target="_blank" rel="noopener noreferrer" style="background:rgba(59,130,246,0.16); border:1px solid rgba(59,130,246,0.35); color:#93c5fd; text-decoration:none; padding:4px 9px; border-radius:7px; font-size:11px; font-weight:700; white-space:nowrap;">새 탭 ↗</a>
+          <button type="button" onclick="closeGdriveFolderViewer()" style="background:transparent; border:none; color:#94a3b8; font-size:21px; line-height:1; cursor:pointer; padding:0 2px;">✕</button>
+        </div>
+      </div>
+      <div id="gdrive-viewer-offline-note" style="display:none; padding:10px 14px; font-size:12px; color:#fbbf24; background:rgba(251,191,36,0.12); border-bottom:1px solid rgba(251,191,36,0.25);">
+        ⚠️ 현재 오프라인 상태입니다. Google Drive 폴더 뷰어는 인터넷 연결이 필요합니다.
+      </div>
+      <div style="flex:1; background:#ffffff; position:relative; min-height:0;">
+        <iframe id="gdrive-viewer-frame" title="Google Drive Embedded Folder View" style="width:100%; height:100%; border:0; display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+  <script>
+    const GDRIVE_EMBED_FOLDER_ID = '1u6Wlh2_rMeRIhRqK97nBynz9zZJii613';
+    let gdriveViewerMode = 'list';
+
+    function updateGdriveViewerSrc() {
+      const frame = document.getElementById('gdrive-viewer-frame');
+      if (!frame) return;
+      const target = `https://drive.google.com/embeddedfolderview?id=${GDRIVE_EMBED_FOLDER_ID}#${gdriveViewerMode}`;
+      if (frame.getAttribute('src') !== target) {
+        frame.setAttribute('src', target);
+      }
+    }
+
+    function setGdriveViewerMode(mode) {
+      gdriveViewerMode = mode === 'grid' ? 'grid' : 'list';
+      const listBtn = document.getElementById('btn-gdrive-view-list');
+      const gridBtn = document.getElementById('btn-gdrive-view-grid');
+      if (listBtn && gridBtn) {
+        const isGrid = gdriveViewerMode === 'grid';
+        listBtn.style.background = isGrid ? 'transparent' : 'rgba(59,130,246,0.38)';
+        listBtn.style.color = isGrid ? '#94a3b8' : '#fff';
+        gridBtn.style.background = isGrid ? 'rgba(59,130,246,0.38)' : 'transparent';
+        gridBtn.style.color = isGrid ? '#fff' : '#94a3b8';
+      }
+      updateGdriveViewerSrc();
+    }
+
+    function openGdriveFolderViewer() {
+      const modal = document.getElementById('gdrive-viewer-modal');
+      const offlineNote = document.getElementById('gdrive-viewer-offline-note');
+      if (!modal) return;
+      if (offlineNote) {
+        offlineNote.style.display = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'block' : 'none';
+      }
+      modal.style.display = 'flex';
+      updateGdriveViewerSrc();
+    }
+
+    function closeGdriveFolderViewer() {
+      const modal = document.getElementById('gdrive-viewer-modal');
+      if (modal) modal.style.display = 'none';
+    }
+  </script>
 
   <!-- Remove Book from Bookshelf Confirmation Modal -->
   <div id="remove-book-modal" onclick="if(event.target===this) closeRemoveBookModal()" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.78); backdrop-filter:blur(6px); z-index:450; align-items:center; justify-content:center; padding:18px;">
